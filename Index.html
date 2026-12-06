@@ -1,0 +1,2952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Materials Management</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f2f4f7; color: #14202e; }
+  header { background: #12314e; color: #fff; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+  header .title { font-size: 22px; font-weight: bold; flex: 1; }
+  header .who { font-size: 14px; opacity: .9; }
+  button { font-family: inherit; cursor: pointer; border: none; border-radius: 10px; }
+  .btn { background: linear-gradient(180deg, #2a5a86 0%, #12314e 55%, #0d2438 100%); color: #fff; font-size: 18px; padding: 14px 20px; box-shadow: 0 4px 0 #081827, 0 7px 12px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35); text-shadow: 0 1px 2px rgba(0,0,0,.4); transition: transform .05s ease, box-shadow .05s ease; }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #081827, 0 3px 6px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.35); }
+  .btn:disabled { opacity: .5; }
+  .btn-big { background: linear-gradient(180deg, #25b45e 0%, #0b7a3e 55%, #075c2d 100%); color: #fff; font-size: 27px; font-weight: bold; padding: 30px 22px; width: 100%; border-radius: 16px; box-shadow: 0 7px 0 #054d24, 0 12px 18px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.4); text-shadow: 0 2px 3px rgba(0,0,0,.35); transition: transform .05s ease, box-shadow .05s ease; }
+  .btn-big:active { transform: translateY(5px); box-shadow: 0 2px 0 #054d24, 0 5px 9px rgba(0,0,0,.3), inset 0 2px 0 rgba(255,255,255,.4); }
+  .btn-big-blue { background: linear-gradient(180deg, #5b93d6 0%, #2f6db3 55%, #22507f 100%); box-shadow: 0 7px 0 #1a4066, 0 12px 18px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.4); }
+  .btn-big-blue:active { box-shadow: 0 2px 0 #1a4066, 0 5px 9px rgba(0,0,0,.3), inset 0 2px 0 rgba(255,255,255,.4); }
+  .btn-light { background: linear-gradient(180deg, #ffffff 0%, #e4eaf1 55%, #c9d5e1 100%); color: #14202e; font-size: 16px; padding: 12px 16px; box-shadow: 0 3px 0 #9fb0c1, 0 5px 9px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.8); transition: transform .05s ease, box-shadow .05s ease; }
+  .btn-light:active { transform: translateY(2px); box-shadow: 0 1px 0 #9fb0c1, 0 3px 5px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.8); }
+  .btn-small { background: linear-gradient(180deg, #ffffff 0%, #e4eaf1 55%, #c9d5e1 100%); color: #14202e; font-size: 14px; padding: 8px 12px; box-shadow: 0 2px 0 #9fb0c1, 0 4px 7px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.8); transition: transform .05s ease, box-shadow .05s ease; }
+  .btn-small:active { transform: translateY(2px); box-shadow: 0 0 0 #9fb0c1, 0 2px 4px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.8); }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 16px; }
+  .card { background: #fff; border-radius: 14px; padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  h1 { font-size: 26px; margin: 4px 0 12px; }
+  h2 { font-size: 20px; margin: 4px 0 12px; }
+  p { font-size: 16px; line-height: 1.45; }
+  label { display: block; font-size: 15px; font-weight: bold; margin: 12px 0 6px; }
+  input, select { width: 100%; font-size: 18px; padding: 13px; border: 2px solid #b9c6d2; border-radius: 10px; }
+  input:focus, select:focus { outline: 3px solid #7fb2e0; border-color: #12314e; }
+  .status { min-height: 22px; font-size: 15px; color: #8a1f1f; margin-top: 10px; }
+  .status.ok { color: #0b7a3e; }
+  nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  nav button { flex: 1; min-width: 100px; background: linear-gradient(180deg, #ffffff 0%, #dbe4ee 55%, #bcccdc 100%); color: #14202e; font-size: 17px; padding: 13px 6px; font-weight: bold; box-shadow: 0 3px 0 #93a9bf, 0 5px 9px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.8); transition: transform .05s ease, box-shadow .05s ease; }
+  nav button:active { transform: translateY(2px); box-shadow: 0 1px 0 #93a9bf, 0 3px 5px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.8); }
+  nav a.navlink { flex: 1; min-width: 100px; text-decoration: none; text-align: center; background: linear-gradient(180deg, #ffffff 0%, #dbe4ee 55%, #bcccdc 100%); color: #14202e; font-size: 17px; padding: 13px 6px; font-weight: bold; border-radius: 10px; box-shadow: 0 3px 0 #93a9bf, 0 5px 9px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.8); }
+  nav button.on { background: linear-gradient(180deg, #2a5a86 0%, #12314e 55%, #0d2438 100%); color: #fff; box-shadow: 0 3px 0 #081827, 0 5px 9px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.35); text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+  .badge { background: #c0392b; color: #fff; border-radius: 999px; padding: 1px 9px; font-size: 14px; margin-left: 6px; }
+  .hidden { display: none !important; }
+  .prompt { font-size: 24px; font-weight: bold; text-align: center; margin: 10px 0; }
+  .sub { text-align: center; font-size: 17px; color: #44566b; margin: 6px 0 14px; }
+  .result { border-radius: 12px; padding: 16px; font-size: 19px; font-weight: bold; text-align: center; margin-top: 14px; }
+  .result.out { background: #e2f3e8; color: #0b5a2c; border: 2px solid #0b7a3e; }
+  .result.back { background: #e3edf9; color: #123a5e; border: 2px solid #2f6db3; }
+  .result.err { background: #fbe7e7; color: #8a1f1f; border: 2px solid #c0392b; }
+  .row { border-bottom: 1px solid #e1e7ee; padding: 12px 2px; }
+  .row:last-child { border-bottom: none; }
+  .row .main { font-size: 18px; font-weight: bold; }
+  .row .meta { font-size: 14px; color: #44566b; margin-top: 3px; line-height: 1.5; }
+  .tag { display: inline-block; font-size: 12px; font-weight: bold; padding: 2px 8px; border-radius: 999px; background: #dbe4ee; color: #12314e; }
+  .tag.out { background: #f6d9d4; color: #8a2b1d; }
+  .tag.back { background: #d8ecdf; color: #0b5a2c; }
+  .modebar { display: flex; gap: 8px; margin-bottom: 14px; }
+  .modebar button { flex: 1; font-size: 17px; font-weight: bold; padding: 13px 6px; background: linear-gradient(180deg, #ffffff 0%, #dbe4ee 55%, #bcccdc 100%); color: #14202e; box-shadow: 0 3px 0 #93a9bf, 0 5px 9px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.8); transition: transform .05s ease, box-shadow .05s ease; }
+  .modebar button:active { transform: translateY(2px); box-shadow: 0 1px 0 #93a9bf, 0 3px 5px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.8); }
+  .modebar button.on { background: linear-gradient(180deg, #25b45e 0%, #0b7a3e 55%, #075c2d 100%); color: #fff; box-shadow: 0 3px 0 #054d24, 0 5px 9px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.4); text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+  video { width: 100%; border-radius: 12px; background: #000; margin-top: 12px; }
+  .camwrap { position: relative; margin-top: 12px; }
+  .camwrap video { margin-top: 0; display: block; }
+  .scanframe { position: absolute; left: 7%; right: 7%; top: 16%; bottom: 16%; border: 3px solid rgba(139,212,30,.95); border-radius: 14px; box-shadow: 0 0 0 999px rgba(0,0,0,.28); pointer-events: none; overflow: hidden; }
+  .scanframe::after { content: ""; position: absolute; left: 5%; right: 5%; height: 3px; border-radius: 2px; background: #bdf264; box-shadow: 0 0 10px rgba(189,242,100,.9); animation: scanmove 1.5s ease-in-out infinite alternate; }
+  @keyframes scanmove { from { top: 5%; } to { top: 90%; } }
+  .inline { display: flex; gap: 8px; }
+  .inline input { flex: 1; }
+  .inline button { white-space: nowrap; }
+  .mockbanner { background: #fff3cd; color: #6b5310; text-align: center; font-size: 14px; padding: 8px; font-weight: bold; }
+  .adminrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .adminrow .grow { flex: 1; min-width: 140px; }
+  .checkbox { display: flex; align-items: center; gap: 8px; font-weight: normal; font-size: 16px; margin-top: 12px; }
+  .checkbox input { width: auto; }
+  /* Full screen splash login: app name large at the top, the sign in
+     form in the middle, and the words Barcode Scanner at the bottom. */
+  .splash { min-height: 100vh; display: flex; flex-direction: column; background: #12314e; }
+  .splash-top { color: #fff; font-size: 42px; font-weight: bold; text-align: center; padding: 52px 20px 8px; line-height: 1.15; }
+  .splash-mid { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; max-width: 520px; margin: 0 auto; padding: 16px; }
+  .splash-bottom { color: #fff; opacity: .85; font-size: 19px; letter-spacing: 3px; text-align: center; padding: 12px 16px 40px; }
+</style>
+<style>
+  /* Dark theme matching Adrian's design mockup (2026-12-02): deep navy
+     panels, lime green primary buttons, dark slate secondary buttons. */
+  body { background: radial-gradient(900px 600px at 50% -8%, #173d5c 0%, rgba(23,61,92,0) 60%), linear-gradient(180deg, #0b2136 0%, #061524 100%); background-attachment: fixed; color: #eaf2f8; }
+  header { background: rgba(6,19,32,.92); border-bottom: 1px solid rgba(255,255,255,.09); }
+  header .title { display: flex; align-items: center; gap: 10px; }
+  header .who { background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.12); padding: 6px 12px; border-radius: 999px; font-size: 13px; opacity: 1; white-space: nowrap; }
+  .card { background: linear-gradient(180deg, #172c42 0%, #101f30 100%); border: 1px solid rgba(255,255,255,.09); box-shadow: 0 12px 26px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06); border-radius: 18px; }
+  p { color: #b9cbdb; }
+  label { color: #d5e3ef; }
+  input, select { background: #0b1e30; border: 2px solid rgba(255,255,255,.16); color: #fff; }
+  input::placeholder { color: #7d94a8; }
+  input:focus, select:focus { outline: 3px solid rgba(139,212,30,.5); border-color: #8bd41e; }
+  select option { color: #14202e; }
+  .btn { background: linear-gradient(180deg, #bdf264 0%, #8bd41e 55%, #6fb30f 100%); color: #14290a; font-weight: bold; box-shadow: 0 4px 0 #4e850a, 0 8px 16px rgba(0,0,0,.4), 0 0 18px rgba(139,212,30,.35), inset 0 1px 0 rgba(255,255,255,.55); text-shadow: none; }
+  .btn:active { box-shadow: 0 1px 0 #4e850a, 0 3px 7px rgba(0,0,0,.35), 0 0 10px rgba(139,212,30,.3), inset 0 1px 0 rgba(255,255,255,.55); }
+  .btn-big { background: linear-gradient(180deg, #bdf264 0%, #8bd41e 55%, #6fb30f 100%); color: #14290a; border-radius: 16px; box-shadow: 0 7px 0 #4e850a, 0 14px 22px rgba(0,0,0,.45), 0 0 22px rgba(139,212,30,.35), inset 0 2px 0 rgba(255,255,255,.55); text-shadow: none; }
+  .btn-big:active { box-shadow: 0 2px 0 #4e850a, 0 6px 11px rgba(0,0,0,.4), 0 0 12px rgba(139,212,30,.3), inset 0 2px 0 rgba(255,255,255,.55); }
+  .btn-big-blue { background: linear-gradient(180deg, #2c465e 0%, #1b2f42 55%, #132231 100%); color: #eef4fa; border: 1px solid rgba(255,255,255,.16); box-shadow: 0 7px 0 #0a1622, 0 14px 22px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.18); text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+  .btn-big-blue:active { box-shadow: 0 2px 0 #0a1622, 0 6px 11px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.18); }
+  .btn-light { background: linear-gradient(180deg, #2c465e 0%, #1b2f42 55%, #132231 100%); color: #eef4fa; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 3px 0 #0a1622, 0 6px 11px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.18); }
+  .btn-light:active { box-shadow: 0 1px 0 #0a1622, 0 3px 6px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.18); }
+  .btn-small { background: linear-gradient(180deg, #2c465e 0%, #1b2f42 55%, #132231 100%); color: #eef4fa; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 2px 0 #0a1622, 0 4px 8px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.18); }
+  .btn-small:active { box-shadow: 0 0 0 #0a1622, 0 2px 4px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.18); }
+  nav button { background: linear-gradient(180deg, #2c465e 0%, #1b2f42 55%, #132231 100%); color: #eef4fa; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 3px 0 #0a1622, 0 6px 11px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.16); display: flex; flex-direction: column; align-items: center; gap: 5px; border-radius: 14px; }
+  nav button:active { box-shadow: 0 1px 0 #0a1622, 0 3px 6px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.16); }
+  nav a.navlink { background: linear-gradient(180deg, #2c465e 0%, #1b2f42 55%, #132231 100%); color: #eef4fa; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 3px 0 #0a1622, 0 6px 11px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.16); display: flex; flex-direction: column; align-items: center; gap: 5px; border-radius: 14px; padding: 7px 4px; font-size: 15px; }
+  nav button.on { background: linear-gradient(180deg, #bdf264 0%, #8bd41e 55%, #6fb30f 100%); color: #14290a; border-color: rgba(255,255,255,.25); box-shadow: 0 3px 0 #4e850a, 0 6px 11px rgba(0,0,0,.4), 0 0 16px rgba(139,212,30,.35), inset 0 1px 0 rgba(255,255,255,.55); text-shadow: none; }
+  .badge { background: #e0392b; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+  .modebar button { background: linear-gradient(180deg, #2c465e 0%, #1b2f42 55%, #132231 100%); color: #eef4fa; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 3px 0 #0a1622, 0 6px 11px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.16); display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; }
+  .modebar button:active { box-shadow: 0 1px 0 #0a1622, 0 3px 6px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.16); }
+  .modebar button.on { background: linear-gradient(180deg, #bdf264 0%, #8bd41e 55%, #6fb30f 100%); color: #14290a; border-color: rgba(255,255,255,.25); box-shadow: 0 3px 0 #4e850a, 0 6px 11px rgba(0,0,0,.4), 0 0 16px rgba(139,212,30,.35), inset 0 1px 0 rgba(255,255,255,.55); text-shadow: none; }
+  .prompt { color: #fff; }
+  .sub { color: #9fb6c9; }
+  #pairStatus { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 12px 10px; color: #d5e3ef; }
+  .status { color: #ff9d94; }
+  .status.ok { color: #a8e063; }
+  .result.out { background: rgba(139,212,30,.15); color: #c9f29b; border-color: #8bd41e; }
+  .result.back { background: rgba(91,147,214,.16); color: #bcd7f7; border-color: #5b93d6; }
+  .result.err { background: rgba(224,80,80,.15); color: #ffb3ab; border-color: #e05050; }
+  .row { border-bottom-color: rgba(255,255,255,.09); }
+  .row .meta { color: #9fb6c9; }
+  .tag { background: rgba(255,255,255,.12); color: #cfe0ee; }
+  .tag.out { background: rgba(224,80,80,.22); color: #ffb3ab; }
+  .tag.back { background: rgba(139,212,30,.2); color: #c9f29b; }
+  .mockbanner { background: linear-gradient(180deg, #bdf264, #8bd41e); color: #14290a; }
+  .ordiv { display: flex; align-items: center; gap: 12px; margin: 20px 0 2px; color: #8fa6ba; font-size: 13px; letter-spacing: 2px; }
+  .ordiv::before, .ordiv::after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,.18); }
+  .scanicon { text-align: center; margin-bottom: 6px; }
+  .btnicon { vertical-align: -5px; margin-right: 10px; }
+  /* Splash login in the mockup style: logo mark, title, green rule,
+     tracking subtitle, dark sign in card, feature row at the bottom. */
+  .splash { background: radial-gradient(700px 480px at 50% 0%, #1b4568 0%, rgba(27,69,104,0) 62%), linear-gradient(180deg, #0c2438 0%, #061524 100%); }
+  .splash-top { padding-top: 40px; }
+  .splash-logo { display: block; margin: 0 auto 14px; }
+  .splash-rule { width: 64px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #8bd41e, #bdf264); margin: 16px auto 12px; box-shadow: 0 0 12px rgba(139,212,30,.6); }
+  .splash-sub { font-size: 13px; font-weight: normal; letter-spacing: 4px; color: #b9cbdb; text-align: center; }
+  .splash .card { background: rgba(255,255,255,.05); }
+  .splash-bottom { opacity: 1; letter-spacing: normal; }
+  .features { display: flex; max-width: 520px; margin: 0 auto; }
+  .feature { flex: 1; text-align: center; color: #d7e6f2; font-size: 13px; line-height: 1.35; padding: 2px 6px; }
+  .feature + .feature { border-left: 1px solid rgba(255,255,255,.16); }
+  .feature svg { display: block; margin: 0 auto 7px; }
+  .splash-caption { margin-top: 20px; font-size: 13px; letter-spacing: 4px; text-transform: uppercase; color: rgba(255,255,255,.55); text-align: center; }
+  /* Compact scan screen: everything fits on one phone screen with no
+     scrolling (Adrian, 2026-12-02). */
+  header { padding: 8px 12px; }
+  header .title { font-size: 19px; }
+  header .who { font-size: 11px; padding: 5px 8px; }
+  .wrap { padding: 10px; }
+  nav { margin-bottom: 8px; }
+  nav button { padding: 7px 4px; font-size: 15px; gap: 2px; }
+  nav button svg { width: 20px; height: 20px; }
+  .modebar { margin-bottom: 8px; }
+  .modebar button { padding: 8px 4px; font-size: 15px; }
+  #phonePanel, #stationPanel { padding: 12px; margin-bottom: 0; }
+  #phonePanel .scanicon, #stationPanel .scanicon { display: none; }
+  #phonePanel .prompt, #stationPanel .prompt { font-size: 20px; margin: 2px 0 6px; }
+  #phoneWho { display: none; }
+  #pairStatus { padding: 7px 8px; font-size: 15px; margin: 0 0 10px; }
+  #phonePanel .btn-big, #stationPanel .btn-big { font-size: 21px; padding: 15px 12px; border-radius: 14px; }
+  #phonePanel .status, #stationPanel .status { min-height: 0; margin-top: 6px; font-size: 14px; }
+  #phonePanel .status:empty { display: none; }
+  .ordiv { margin: 10px 0 0; }
+  #phonePanel label { margin: 6px 0 4px; font-size: 14px; }
+  #phonePanel input, #stationPanel input { padding: 10px; font-size: 17px; }
+  #phonePanel p { font-size: 14px; line-height: 1.35; margin: 8px 0; }
+  #phonePanel .result, #stationPanel .result { padding: 10px; font-size: 17px; margin-top: 8px; }
+  /* Station messages read at arm's length (Dec 3, 2026): the scan
+   * echo and step messages on the station screen are much bigger
+   * than the phone panel's. */
+  #stationMsg .result { font-size: 26px; padding: 18px; }
+  #phonePanel .btn-light, #stationPanel .btn-light { padding: 9px 12px; font-size: 15px; }
+  video { max-height: 180px; }
+  /* Scan result popup (Adrian, 2026-12-02): after any scan the popup
+     shows for five seconds, then closes itself. A tap closes it sooner. */
+  .popupwrap { position: fixed; inset: 0; background: rgba(3,10,18,.55); display: flex; align-items: center; justify-content: center; z-index: 60; padding: 18px; }
+  .popup { background: linear-gradient(180deg, #1d3449 0%, #122539 100%); border: 3px solid #8bd41e; border-radius: 20px; padding: 30px 22px; text-align: center; max-width: 430px; width: 100%; box-shadow: 0 18px 40px rgba(0,0,0,.55), 0 0 26px rgba(139,212,30,.35); }
+  .popup.back { border-color: #5b93d6; box-shadow: 0 18px 40px rgba(0,0,0,.55), 0 0 26px rgba(91,147,214,.35); }
+  .popup-title { font-size: 36px; font-weight: bold; color: #c9f29b; line-height: 1.15; }
+  .popup.back .popup-title { color: #bcd7f7; }
+  .popup-sub { font-size: 19px; color: #eaf2f8; margin-top: 10px; line-height: 1.45; }
+  .popup-hint { font-size: 13px; color: #9fb6c9; margin-top: 14px; }
+  /* Station kiosk (v5): big glove friendly main buttons, the
+     confirmation screen, and the live camera viewfinder flash. */
+  #stationPanel .station-big { font-size: 32px; padding: 30px 18px; }
+  .btnsub { font-size: 16px; font-weight: normal; opacity: .85; margin-top: 5px; letter-spacing: .5px; }
+  .confirm-detail { font-size: 20px; text-align: center; line-height: 1.65; margin: 16px 0 22px; color: #eaf2f8; }
+  .scanframe.flash { border-color: #d9ff8a; box-shadow: 0 0 0 999px rgba(0,0,0,.28), inset 0 0 0 999px rgba(139,212,30,.28); }
+  .cambtns { display: flex; gap: 8px; margin-top: 8px; }
+  .cambtns button { flex: 1; }
+  #stationVideo { width: 100%; object-fit: cover; }
+  #stationPanel label { margin: 10px 0 4px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div id="mockBanner" class="mockbanner hidden">Test mode with sample data. Login WWLC, password 1234. Admin login ADMIN, password 1234.</div>
+<header id="appHeader" class="hidden">
+  <div class="title"><svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M6 14V10a4 4 0 0 1 4-4h4M58 14V10a4 4 0 0 0-4-4h-4M6 50v4a4 4 0 0 0 4 4h4M58 50v4a4 4 0 0 1-4 4h-4" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/><rect x="19" y="17" width="3.5" height="30" fill="#ffffff"/><rect x="25" y="17" width="2" height="30" fill="#ffffff"/><rect x="29.5" y="17" width="4.5" height="30" fill="#ffffff"/><rect x="36.5" y="17" width="2" height="30" fill="#ffffff"/><rect x="41" y="17" width="3.5" height="30" fill="#ffffff"/><rect x="47" y="17" width="2" height="30" fill="#ffffff"/></svg>Materials Management</div>
+  <div class="who" id="whoLabel">Wastewater Linear Collections</div>
+  <button class="btn-light hidden" id="signOutBtn" type="button">Sign Out</button>
+</header>
+
+<!-- ======================= sign in gate ======================= -->
+<div id="gateView" class="splash">
+  <div class="splash-top"><svg class="splash-logo" width="84" height="84" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M6 14V10a4 4 0 0 1 4-4h4M58 14V10a4 4 0 0 0-4-4h-4M6 50v4a4 4 0 0 0 4 4h4M58 50v4a4 4 0 0 1-4 4h-4" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/><rect x="19" y="17" width="3.5" height="30" fill="#ffffff"/><rect x="25" y="17" width="2" height="30" fill="#ffffff"/><rect x="29.5" y="17" width="4.5" height="30" fill="#ffffff"/><rect x="36.5" y="17" width="2" height="30" fill="#ffffff"/><rect x="41" y="17" width="3.5" height="30" fill="#ffffff"/><rect x="47" y="17" width="2" height="30" fill="#ffffff"/></svg>Materials Management<div class="splash-rule"></div><div class="splash-sub">DEVICE CHECKOUT &amp; TRACKING</div></div>
+  <div class="splash-mid">
+  <div class="card" id="gateCard">
+    <h1>Sign In</h1>
+    <p>Enter the login name and the password. You stay signed in on this device until you sign out.</p>
+    <label for="gateUser">Login name</label>
+    <input id="gateUser" type="text" autocomplete="username" placeholder="WWLC">
+    <label for="gatePassword">Password</label>
+    <input id="gatePassword" type="password" autocomplete="current-password" placeholder="Password">
+    <div style="height:12px"></div>
+    <button class="btn" id="signInBtn" type="button" style="width:100%">Sign In</button>
+    <div class="status" id="gateStatus"></div>
+    <p style="text-align:center;margin-top:14px"><a href="#" id="showSignupLink" style="color:#bdf264">New business? Request a portal</a></p>
+  </div>
+  <div class="card hidden" id="signupCard">
+    <h1>Request a Portal</h1>
+    <p>Request a portal for your business. Your employees, items, and records stay in your own portal, separate from every other business. The portal is created right away but stays switched off until it is activated; we will email you at your contact email when it is ready to sign in. The login name you choose here is your admin login; you can add more logins for your team once you are in.</p>
+    <label for="signupBusiness">Business name</label>
+    <input id="signupBusiness" type="text" autocomplete="organization" placeholder="Your business name">
+    <label for="signupEmail">Contact email</label>
+    <input id="signupEmail" type="email" autocomplete="email" placeholder="you@yourbusiness.com">
+    <label for="signupUser">Admin login name</label>
+    <input id="signupUser" type="text" autocomplete="username" placeholder="Choose a login name">
+    <label for="signupPassword">Password</label>
+    <input id="signupPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters">
+    <label for="signupPassword2">Password again</label>
+    <input id="signupPassword2" type="password" autocomplete="new-password" placeholder="Type the password again">
+    <div style="height:12px"></div>
+    <button class="btn" id="signupBtn" type="button" style="width:100%">Request Portal</button>
+    <div class="status" id="signupStatus"></div>
+    <p style="text-align:center;margin-top:14px"><a href="#" id="showSigninLink" style="color:#bdf264">Back to sign in</a></p>
+  </div>
+  </div>
+  <div class="splash-bottom"><div class="features"><div class="feature"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 7V4a1 1 0 0 1 1-1h3M17 3h3a1 1 0 0 1 1 1v3M21 17v3a1 1 0 0 1-1 1h-3M7 21H4a1 1 0 0 1-1-1v-3"/><path d="M7 8v8M10.5 8v8M14 8v8M17 8v8"/></svg>Scan<br>Devices</div><div class="feature"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:#8bd41e" aria-hidden="true"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>Check<br>In / Out</div><div class="feature"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>View<br>History</div></div><div class="splash-caption">Barcode Scanner</div></div>
+</div>
+
+<!-- ======================= the app ======================= -->
+<div class="wrap hidden" id="appView">
+  <nav>
+    <button type="button" data-nav="scan" class="on"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 7V4a1 1 0 0 1 1-1h3M17 3h3a1 1 0 0 1 1 1v3M21 17v3a1 1 0 0 1-1 1h-3M7 21H4a1 1 0 0 1-1-1v-3"/><path d="M7 8v8M10.5 8v8M14 8v8M17 8v8"/></svg><span>Scan</span></button>
+    <button type="button" data-nav="out"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg><span>Out Now<span class="badge hidden" id="outBadge">0</span></span></button>
+    <button type="button" data-nav="history"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>History</span></button>
+    <a id="adminNav" class="hidden navlink" href="admin.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M19 6h1M4 18h3M13 18h7"/><circle cx="16" cy="6" r="2.2"/><circle cx="10" cy="18" r="2.2"/></svg><span>Admin Website</span></a>
+  </nav>
+
+  <!-- Scan view -->
+  <div id="view-scan">
+    <div class="modebar">
+      <button type="button" id="modePhoneBtn" class="on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18.5h2"/></svg>My Phone</button>
+      <button type="button" id="modeStationBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 17h.01"/></svg>Station Tablet</button>
+    </div>
+
+    <!-- Phone mode -->
+    <div id="phonePanel" class="card">
+      <div class="scanicon"><svg width="54" height="54" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M6 14V10a4 4 0 0 1 4-4h4M58 14V10a4 4 0 0 0-4-4h-4M6 50v4a4 4 0 0 0 4 4h4M58 50v4a4 4 0 0 1-4 4h-4" stroke="#8bd41e" stroke-width="3.5" stroke-linecap="round"/><rect x="19" y="17" width="3.5" height="30" fill="#8bd41e"/><rect x="25" y="17" width="2" height="30" fill="#8bd41e"/><rect x="29.5" y="17" width="4.5" height="30" fill="#8bd41e"/><rect x="36.5" y="17" width="2" height="30" fill="#8bd41e"/><rect x="41" y="17" width="3.5" height="30" fill="#8bd41e"/><rect x="47" y="17" width="2" height="30" fill="#8bd41e"/></svg></div>
+      <div class="prompt">Scan the device and the employee</div>
+      <div class="sub" id="phoneWho"></div>
+      <div class="sub" id="pairStatus" style="font-weight:bold"></div>
+      <button class="btn-big" id="deviceScanBtn" type="button"><svg class="btnicon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="4" width="2.6" height="16"/><rect x="7.6" y="4" width="1.8" height="16"/><rect x="11" y="4" width="3.2" height="16"/><rect x="16" y="4" width="1.8" height="16"/><rect x="19.4" y="4" width="2.6" height="16"/></svg>Press to scan barcode — Device</button>
+      <div style="height:12px"></div>
+      <button class="btn-big btn-big-blue" id="employeeScanBtn" type="button"><svg class="btnicon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17.2" cy="9" r="2.5"/><path d="M16.5 14.7c2.2.3 3.6 1.9 4 4.3"/></svg>Press to scan barcode — Employee</button>
+      <div id="cameraBox" class="hidden">
+        <div class="camwrap"><video id="camVideo" playsinline muted></video><div class="scanframe"></div></div>
+        <p id="camStatus">Point the camera at the barcode.</p>
+        <button class="btn-light" id="camStopBtn" type="button" style="width:100%">Stop Camera</button>
+      </div>
+      <input id="photoInput" type="file" accept="image/*" capture="environment" class="hidden">
+      <div id="camNote" class="status"></div>
+      <div class="ordiv"><span>OR</span></div>
+      <label for="manualCode">Type the device code</label>
+      <div class="inline">
+        <input id="manualCode" type="text" placeholder="CODE-014" autocomplete="off">
+        <button class="btn" id="manualGoBtn" type="button">Go</button>
+      </div>
+      <p>Scan the employee badge and the device, in either order; the two scans pair into one record. The device goes out under the name on the badge. Scanning a device that is out brings it back, no badge needed.</p>
+      <button class="btn-light" id="pairClearBtn" type="button" style="width:100%">Clear Both Scans</button>
+      <div id="phoneResult"></div>
+    </div>
+
+    <!-- Station mode (v5 kiosk): a main screen with CHECK OUT and
+         RETURN, a two step checkout (badge, then equipment), a badge
+         free return, and a confirmation screen. Scanning is the live
+         camera, the Bluetooth wedge, a photo when the live camera
+         cannot open, or typing. -->
+    <div id="stationPanel" class="card hidden">
+      <div id="stationMain">
+        <div class="prompt" style="font-size:30px">Equipment Station</div>
+        <div class="sub" id="stationBizName">Wastewater Linear Collections</div>
+        <div class="sub">Station ready</div>
+        <button class="btn-big station-big" id="stationCheckoutBtn" type="button">CHECK OUT<div class="btnsub">Take equipment</div></button>
+        <div style="height:14px"></div>
+        <button class="btn-big btn-big-blue station-big" id="stationReturnBtn" type="button">RETURN<div class="btnsub">Return equipment</div></button>
+        <div style="height:14px"></div>
+        <button class="btn-big station-big" id="stationBatchBtn" type="button">BATCH CHECK OUT<div class="btnsub">Scan several items, review, then confirm</div></button>
+        <div style="height:14px"></div>
+        <button class="btn-big btn-big-blue station-big" id="stationMaterialsBtn" type="button">TAKE MATERIALS<div class="btnsub">Issue consumables by quantity</div></button>
+      </div>
+      <div id="stationScan" class="hidden">
+        <div class="prompt" id="stationStepLabel">STEP 1 OF 2 — Scan your employee badge</div>
+        <div class="sub" id="stationEmpNote"></div>
+        <div id="stationCamBox" class="hidden">
+          <div class="camwrap"><video id="stationVideo" playsinline muted></video><div class="scanframe" id="stationFrame"></div></div>
+          <div class="cambtns">
+            <button class="btn-light hidden" id="stationZoomBtn" type="button">Zoom</button>
+            <button class="btn-light hidden" id="stationTorchBtn" type="button">Flashlight</button>
+          </div>
+        </div>
+        <div id="stationCamNote" class="status"></div>
+        <input id="stationPhotoInput" type="file" accept="image/*" capture="environment" class="hidden">
+        <label for="scanInput">Type the code, or scan</label>
+        <div class="inline">
+          <input id="scanInput" type="text" autocomplete="off" placeholder="Scans appear here">
+          <button class="btn" id="stationGoBtn" type="button">Go</button>
+        </div>
+        <div style="height:10px"></div>
+        <button class="btn-big hidden" id="stationRetryCamBtn" type="button">Try the live camera</button>
+        <div style="height:10px"></div>
+        <button class="btn-big btn-big-blue" id="stationPhotoBtn" type="button">Take a photo of the barcode</button>
+        <div id="stationMsg"></div>
+        <!-- Return condition (2.0): shown only in the return flow. A
+             damaged return closes the loan and quarantines the item. -->
+        <div id="stationDamageRow" class="hidden">
+          <label class="checkbox"><input type="checkbox" id="returnDamaged"> This item is damaged</label>
+          <label for="returnDamageNote">What is wrong with it</label>
+          <input id="returnDamageNote" type="text" autocomplete="off" placeholder="For example: cracked case">
+        </div>
+        <!-- Batch review (2.0): shown in the batch and materials
+             flows. Scanned lines collect here for review before
+             anything is committed; nothing is recorded until
+             Confirm is pressed. -->
+        <div id="stationReview" class="hidden">
+          <div id="stationDueRow">
+            <label for="batchDue">Due back (optional)</label>
+            <input id="batchDue" type="date">
+          </div>
+          <div id="batchList"></div>
+          <div style="height:10px"></div>
+          <button class="btn-big" id="stationCommitBtn" type="button">REVIEW COMPLETE — CONFIRM</button>
+          <div style="height:10px"></div>
+          <button class="btn-light" id="stationClearBatchBtn" type="button" style="width:100%">Clear the List</button>
+        </div>
+        <div style="height:10px"></div>
+        <button class="btn-light" id="stationBackBtn" type="button" style="width:100%">Back</button>
+      </div>
+      <div id="stationConfirm" class="hidden">
+        <div class="prompt" style="font-size:30px">You're all set!</div>
+        <div class="confirm-detail" id="stationConfirmDetail"></div>
+        <button class="btn-big hidden" id="stationAnotherBtn" type="button">Scan another device</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Out Now view -->
+  <div id="view-out" class="hidden">
+    <div class="card">
+      <h2>Out now</h2>
+      <div id="outList"></div>
+      <div style="height:10px"></div>
+      <button class="btn-light" id="outRefreshBtn" type="button">Refresh</button>
+    </div>
+  </div>
+
+  <!-- History view -->
+  <div id="view-history" class="hidden">
+    <div class="card">
+      <h2>History</h2>
+      <div id="historyList"></div>
+      <div style="height:10px"></div>
+      <button class="btn-light" id="historyRefreshBtn" type="button">Refresh</button>
+    </div>
+  </div>
+
+</div>
+<!-- Scan result popup: shows for five seconds after a scan, then
+     closes itself. A tap closes it sooner. -->
+<div id="scanPopup" class="popupwrap hidden">
+  <div class="popup" id="scanPopupCard">
+    <div class="popup-title" id="scanPopupTitle">Signed Out</div>
+    <div class="popup-sub" id="scanPopupSub"></div>
+    <div class="popup-hint" id="scanPopupHint"></div>
+  </div>
+</div>
+<script>
+/* =====================================================================
+   Materials Management front end.
+   Talks to Code.gs through google.script.run. When the page is opened
+   with ?mock=1 (local testing only), it talks to the sample backend at
+   the bottom of this file instead, with the same response shapes.
+   ===================================================================== */
+var MOCK_MODE = /[?&]mock=1/.test(location.search);
+var LS_KEY = 'et2-session';
+
+var state = {
+  login: '', token: '', role: '', businessName: '', isOwnerPortal: false,
+  outNow: [], history: [], items: [], adminHistory: [],
+  mode: 'phone',
+  pair: { deviceCode: '', empBarcode: '' },
+  camTarget: 'device', camVideoId: 'camVideo', camBoxId: 'cameraBox',
+  station: { flow: 'main', empCode: '', empName: '', timer: null,
+    confirmTimer: null, resetMs: 0, busy: false,
+    batch: [], batchKey: '' }
+};
+
+function el(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+function setStatus(id, msg, ok) {
+  var n = el(id); if (!n) return;
+  n.textContent = msg || '';
+  n.className = 'status' + (ok ? ' ok' : '');
+}
+function parseStamp(s) {
+  if (!s) return null;
+  var text = String(s);
+  // App records store "yyyy-MM-dd HH:mm:ss" and need the T separator;
+  // a date Sheets converted on its own arrives in long form and the
+  // Date parser takes it as it stands.
+  var d = new Date(/^\d{4}-\d{2}-\d{2} /.test(text) ? text.replace(' ', 'T') : text);
+  return isNaN(d.getTime()) ? null : d;
+}
+function durationText(sinceStr) {
+  var d = parseStamp(sinceStr); if (!d) return '';
+  var mins = Math.max(0, Math.round((Date.now() - d.getTime()) / 60000));
+  if (mins < 1) return 'under a minute';
+  if (mins < 60) return mins + (mins === 1 ? ' minute' : ' minutes');
+  var h = Math.floor(mins / 60), m = mins % 60;
+  if (h < 24) return h + (h === 1 ? ' hour' : ' hours') + (m ? ' ' + m + ' min' : '');
+  var days = Math.floor(h / 24);
+  return days + (days === 1 ? ' day' : ' days') + ' ' + (h % 24) + ' hr';
+}
+
+/* ------------------------- backend call layer ------------------------ */
+function api(name) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  if (MOCK_MODE) {
+    return new Promise(function (resolve, reject) {
+      setTimeout(function () {
+        try {
+          var fn = MockAPI[name];
+          if (!fn) throw new Error('Mock backend has no function ' + name);
+          var out = fn.apply(null, args);
+          resolve(JSON.parse(JSON.stringify(out === undefined ? null : out)));
+        } catch (e) { reject(e); }
+      }, 30);
+    });
+  }
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    return new Promise(function (resolve, reject) {
+      var runner = google.script.run
+        .withSuccessHandler(resolve)
+        .withFailureHandler(function (e) { reject(new Error(e && e.message ? e.message : String(e))); });
+      runner[name].apply(runner, args);
+    });
+  }
+  /* Hosted outside Apps Script: try the same origin 'api' endpoint
+   * first (the Cloudflare Worker page, whose Worker forwards each
+   * call to the Apps Script backend and returns its JSON answer). An
+   * {error: message} answer is the backend itself reporting a
+   * problem and rejects at once, the same way a google.script.run
+   * failure does. When there is no working 'api' endpoint at all
+   * (a static host like GitHub Pages), the fetch itself fails, and
+   * the call falls back to JSONP against the Apps Script URL
+   * directly: script tags are not subject to CORS, so that path
+   * works from any host. */
+  return fetch('api', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fn: name, args: args })
+  }).then(function (res) {
+    if (!res.ok) throw new Error('The server answered with status ' + res.status + '.');
+    return res.json();
+  }).then(function (data) {
+    if (data && data.error) {
+      var err = new Error(data.error);
+      err.fromBackend = true;
+      throw err;
+    }
+    return data;
+  }).catch(function (err) {
+    if (err && err.fromBackend) throw err;
+    return jsonpCall(name, args);
+  });
+}
+
+/* Direct JSONP call to the Apps Script backend (see api() above):
+ * registers a one off global callback, loads the backend URL as a
+ * script with fn, args and callback in the query string, and settles
+ * with whatever the callback receives ({result} resolves, {error}
+ * rejects). Used only on static hosting, where the 'api' endpoint
+ * does not exist. A call the server never answers times out after
+ * 30 seconds. */
+var API_URL = 'https://script.google.com/macros/s/AKfycbwOharxdGMtbRDr_0y_bOXAZ5NiACFtyqpo_v0HUI_EMKy4fNW7hjyyac4spnoxDPxv/exec';
+var jsonpCounter_ = 0;
+function jsonpCall(name, args) {
+  return new Promise(function (resolve, reject) {
+    var cbName = '__mmJsonp' + (++jsonpCounter_);
+    var script = document.createElement('script');
+    var settled = false;
+    var timer = setTimeout(function () {
+      settle(reject, new Error('The server did not answer.'));
+    }, 30000);
+    function settle(fn, value) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+      if (script.parentNode) script.parentNode.removeChild(script);
+      fn(value);
+    }
+    window[cbName] = function (payload) {
+      if (payload && payload.error) settle(reject, new Error(payload.error));
+      else settle(resolve, payload && 'result' in payload ? payload.result : null);
+    };
+    script.onerror = function () {
+      settle(reject, new Error('The server did not answer.'));
+    };
+    script.src = API_URL + '?fn=' + encodeURIComponent(name) +
+      '&args=' + encodeURIComponent(JSON.stringify(args)) +
+      '&callback=' + encodeURIComponent(cbName);
+    document.head.appendChild(script);
+  });
+}
+
+/* =====================================================================
+   SAMPLE BACKEND — local testing only, active with ?mock=1.
+   Logins: WWLC / 1234 (staff) and ADMIN / 1234 (admin). Employees
+   are identified by badge barcode: Test Person is EMP-001.
+   This block never runs in the real deployment.
+   ===================================================================== */
+var MockAPI = (function () {
+  var KEY = 'mm3-mock-db';
+  var DEFAULT_PORTAL = 'portal-default';
+  function seedData() {
+    return {
+      employees: [
+        { name: 'Admin Test', email: 'admin@example.com', role: 'admin', active: true, barcodeCode: 'EMP-ADMIN' },
+        { name: 'Test Person', email: 'test@example.com', role: 'staff', active: true, barcodeCode: 'EMP-001' }
+      ],
+      items: [], records: [],
+      skus: [], stock: [], ledger: [], config: [], alerts: []
+    };
+  }
+  function seed() {
+    var root = {
+      portals: [{ id: DEFAULT_PORTAL, name: 'Wastewater Linear Collections',
+        contactEmail: '', createdAt: '2026-01-01 09:00:00', active: true, paidUntil: '' }],
+      users: [
+        { username: 'wwlc', password: '1234', portalId: DEFAULT_PORTAL, role: 'staff', active: true },
+        { username: 'admin', password: '1234', portalId: DEFAULT_PORTAL, role: 'admin', active: true }
+      ],
+      data: {},
+      sessions: {}
+    };
+    root.data[DEFAULT_PORTAL] = seedData();
+    return root;
+  }
+  function load() {
+    try { var raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+    var root = seed(); save(root); return root;
+  }
+  function save(root) { try { localStorage.setItem(KEY, JSON.stringify(root)); } catch (e) {} }
+  function stamp() {
+    function p(n) { return ('0' + n).slice(-2); }
+    var d = new Date();
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
+      ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+  function cleanEmail(e) { return String(e || '').trim().toLowerCase(); }
+  function cleanCode(c) { return String(c || '').trim().toUpperCase(); }
+  function cleanUsername(u) { return String(u || '').trim().toLowerCase(); }
+  function portalOf(root, portalId) {
+    for (var i = 0; i < root.portals.length; i++) {
+      if (root.portals[i].id === portalId) return root.portals[i];
+    }
+    return null;
+  }
+  function findUser(root, username) {
+    var t = cleanUsername(username);
+    for (var i = 0; i < root.users.length; i++) {
+      if (root.users[i].username === t) return root.users[i];
+    }
+    return null;
+  }
+  /* Selling layer mirror: the default portal is the owner portal,
+   * always active and never lapsed, exactly like the backend. */
+  function isOwnerPortalM(portal) { return !!portal && portal.id === DEFAULT_PORTAL; }
+  function portalLapsedM(portal) {
+    return !!portal && !!portal.paidUntil && portal.paidUntil < todayStr();
+  }
+  function portalSummaryM(root, p) {
+    var adminUsername = '';
+    for (var i = 0; i < root.users.length; i++) {
+      if (root.users[i].portalId === p.id && root.users[i].role === 'admin') {
+        adminUsername = root.users[i].username; break;
+      }
+    }
+    return { id: p.id, businessName: p.name, contactEmail: p.contactEmail || '',
+      createdAt: p.createdAt || '', active: isOwnerPortalM(p) ? true : !!p.active,
+      paidUntil: p.paidUntil || '', adminUsername: adminUsername, isOwner: isOwnerPortalM(p) };
+  }
+  function createPortalRecordM(root, businessName, contactEmail, adminUsername, password, active) {
+    var name = String(businessName || '').trim();
+    if (!name) throw new Error('Please enter the business name.');
+    var email = cleanEmail(contactEmail);
+    if (!email) throw new Error('Please enter a contact email.');
+    var username = cleanUsername(adminUsername);
+    if (username.length < 3) throw new Error('Please choose a login name of at least 3 characters.');
+    if (String(password || '').length < 6) throw new Error('Please choose a password of at least 6 characters.');
+    if (findUser(root, username)) throw new Error('That login name is already taken. Please choose another one.');
+    var portalId = 'portal-' + Date.now() + '-' + Math.floor(Math.random() * 99999);
+    var portal = { id: portalId, name: name, contactEmail: email, createdAt: stamp(),
+      active: !!active, paidUntil: '' };
+    root.portals.push(portal);
+    root.data[portalId] = { employees: [], items: [], records: [],
+      skus: [], stock: [], ledger: [], config: [], alerts: [] };
+    root.users.push({ username: username, password: String(password),
+      portalId: portalId, role: 'admin', active: true });
+    return portal;
+  }
+  function requireOwnerAdminSession(token) {
+    var s = requireAdminSession(token);
+    if (s.portalId !== DEFAULT_PORTAL) throw new Error('Only an admin can do that.');
+    return s;
+  }
+  function requireSession(token) {
+    var root = load();
+    var s = token ? root.sessions[token] : null;
+    if (!s) throw new Error('Please sign in to continue.');
+    var portal = portalOf(root, s.portalId);
+    if (!portal || (!isOwnerPortalM(portal) && !portal.active)) {
+      throw new Error('Please sign in to continue.');
+    }
+    return { login: s.login, role: s.role, portalId: s.portalId, root: root,
+      data: root.data[s.portalId], isOwnerPortal: isOwnerPortalM(portal),
+      businessName: portal.name || '' };
+  }
+  function requireAdminSession(token) {
+    var s = requireSession(token);
+    if (s.role !== 'admin') throw new Error('Only an admin can do that.');
+    return s;
+  }
+  function startSession(root, user) {
+    var token = 'mocktoken-' + Date.now() + '-' + Math.floor(Math.random() * 99999);
+    root.sessions[token] = { login: user.username, role: user.role, portalId: user.portalId };
+    save(root);
+    var portal = portalOf(root, user.portalId);
+    return { token: token, role: user.role, businessName: portal ? portal.name : '',
+      isOwnerPortal: isOwnerPortalM(portal) };
+  }
+  var SIGN_IN_ERROR = 'That login name or password does not match. Please check them and try again.';
+  function itemName(code) {
+    var m = /^CODE-0*(\d+)$/.exec(code);
+    return m ? 'Item ' + ('00' + m[1]).slice(-3) : code;
+  }
+  function getItem(data, code) {
+    var t = cleanCode(code);
+    if (!t) throw new Error('No item code was scanned.');
+    for (var i = 0; i < data.items.length; i++) if (data.items[i].code === t) return data.items[i];
+    if (!/^CODE-\d{3}$/.test(t)) {
+      throw new Error('That code (' + t + ') is not registered. An admin can add it in the Admin view.');
+    }
+    var item = { code: t, name: itemName(t), serial: '', category: '', location: '',
+      bin: '', lifecycle: '', condition: '', calibDue: '', bumpDue: '' };
+    data.items.push(item);
+    return item;
+  }
+  function findHolder(data, empBarcode) {
+    var bc = cleanCode(empBarcode);
+    for (var i = 0; i < data.employees.length; i++) {
+      if (data.employees[i].barcodeCode === bc && data.employees[i].active) return data.employees[i];
+    }
+    return null;
+  }
+  function pairToggle(s, empBarcode, code, source) {
+    var holder = findHolder(s.data, empBarcode);
+    if (!holder) throw new Error('That employee barcode (' + cleanCode(empBarcode) + ') is not registered. An admin can add it in the Admin view.');
+    return toggle(s, getItem(s.data, code), holder, source);
+  }
+  function openRec(data, code) {
+    for (var i = 0; i < data.records.length; i++) {
+      if (data.records[i].itemCode === code && data.records[i].status === 'Out') return data.records[i];
+    }
+    return null;
+  }
+  function toggle(s, item, emp, source) {
+    var open = openRec(s.data, item.code);
+    if (open) {
+      doReturnM(s, open, { source: source });
+      save(s.root);
+      return { action: 'returned', record: open, item: item, employee: emp,
+        message: item.name + ' returned. ' + open.employeeName + ' had it out.' };
+    }
+    var rec = doCheckoutM(s, item, emp, source, '', '');
+    save(s.root);
+    return { action: 'checkedOut', record: rec, item: item, employee: emp,
+      message: item.name + ' checked out to ' + emp.name + '.' };
+  }
+
+  /* ---------------- 2.0 mock helpers (mirror Code.gs) ---------------- */
+  function ensureV3(data) {
+    data.skus = data.skus || []; data.stock = data.stock || [];
+    data.ledger = data.ledger || []; data.config = data.config || [];
+    data.alerts = data.alerts || [];
+    data.items.forEach(function (it) {
+      ['serial', 'category', 'location', 'bin', 'lifecycle', 'condition', 'calibDue', 'bumpDue']
+        .forEach(function (k) { if (it[k] === undefined) it[k] = ''; });
+    });
+    return data;
+  }
+  function todayStr() {
+    function p(n) { return ('0' + n).slice(-2); }
+    var d = new Date();
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function isGasM(it) {
+    return String(it.category || '').toLowerCase() === 'gas monitor' || /^GAS-/i.test(it.code || '');
+  }
+  function readinessBlockM(it) {
+    if (!isGasM(it)) return '';
+    var today = todayStr();
+    if (!it.calibDue) return it.code + ' cannot go out: no calibration due date is recorded for it.';
+    if (it.calibDue < today) return it.code + ' cannot go out: its calibration was due ' + it.calibDue + '.';
+    if (!it.bumpDue) return it.code + ' cannot go out: no bump test due date is recorded for it.';
+    if (it.bumpDue < today) return it.code + ' cannot go out: its bump test was due ' + it.bumpDue + '.';
+    return '';
+  }
+  var LIFECYCLE_BLOCKED_M = { Quarantined: 1, Maintenance: 1, Lost: 1, Retired: 1 };
+  function lifecycleBlockM(it) {
+    return LIFECYCLE_BLOCKED_M[it.lifecycle]
+      ? it.code + ' cannot go out: it is ' + it.lifecycle + '.' : '';
+  }
+  function ledgerPushM(s, e) {
+    ensureV3(s.data);
+    e.id = 'mock-led-' + Date.now() + '-' + Math.floor(Math.random() * 99999);
+    e.when = stamp(); e.actor = s.login;
+    ['quantity', 'employeeName', 'employeeBarcode', 'source', 'stateBefore', 'stateAfter',
+      'dueAt', 'reason', 'reversalOf', 'idempotencyKey', 'location', 'bin', 'name']
+      .forEach(function (k) { if (e[k] === undefined) e[k] = k === 'quantity' ? 1 : ''; });
+    s.data.ledger.push(e);
+    return e;
+  }
+  function findItemM(data, code) {
+    var t = cleanCode(code);
+    for (var i = 0; i < data.items.length; i++) if (data.items[i].code === t) return data.items[i];
+    return null;
+  }
+  function findSkuM(data, code) {
+    var t = cleanCode(code);
+    for (var i = 0; i < data.skus.length; i++) if (data.skus[i].code === t) return data.skus[i];
+    return null;
+  }
+  function skuRowsM(data, code) {
+    return data.stock.filter(function (r) { return r.sku === code; });
+  }
+  function skuTotalM(data, code) {
+    return skuRowsM(data, code).reduce(function (a, r) { return a + r.onHand; }, 0);
+  }
+  function adjustStockM(s, code, location, bin, delta) {
+    ensureV3(s.data);
+    location = String(location || ''); bin = String(bin || '');
+    if (delta >= 0) {
+      var row = null;
+      s.data.stock.forEach(function (r) {
+        if (r.sku === code && r.location === location && r.bin === bin) row = r;
+      });
+      if (row) row.onHand += delta;
+      else s.data.stock.push({ sku: code, location: location, bin: bin, onHand: delta });
+      return;
+    }
+    var need = -delta;
+    var rows = skuRowsM(s.data, code);
+    if (location || bin) rows = rows.filter(function (r) { return r.location === location && r.bin === bin; });
+    var avail = rows.reduce(function (a, r) { return a + r.onHand; }, 0);
+    if (avail < need) throw new Error('Only ' + avail + ' on hand for ' + code + '.');
+    rows.forEach(function (r) {
+      if (!need) return;
+      var take = Math.min(r.onHand, need); r.onHand -= take; need -= take;
+    });
+  }
+  function doCheckoutM(s, item, emp, source, dueAt, idemKey) {
+    var block = lifecycleBlockM(item) || readinessBlockM(item);
+    if (block) throw new Error(block);
+    var rec = { id: 'mock-' + Date.now() + '-' + Math.floor(Math.random() * 9999),
+      itemCode: item.code, itemName: item.name, employeeEmail: emp.email,
+      employeeName: emp.name, checkedOut: stamp(), returned: '', status: 'Out',
+      source: source, dueAt: dueAt || '', returnActor: '', returnCondition: '', damageNote: '' };
+    s.data.records.push(rec);
+    ledgerPushM(s, { type: 'CHECKOUT', code: item.code, name: item.name,
+      employeeName: emp.name, employeeBarcode: emp.barcodeCode, source: source,
+      stateBefore: 'Available', stateAfter: 'Out', dueAt: dueAt || '', idempotencyKey: idemKey || '',
+      location: item.location || '', bin: item.bin || '' });
+    return rec;
+  }
+  function doReturnM(s, open, opts) {
+    opts = opts || {};
+    open.returned = stamp();
+    open.status = opts.status || 'Returned';
+    open.returnActor = opts.actorName || s.login;
+    open.returnCondition = opts.condition || '';
+    open.damageNote = opts.damageNote || '';
+    ledgerPushM(s, { type: opts.status === 'Lost' ? 'LOST' : 'RETURN',
+      code: open.itemCode, name: open.itemName, employeeName: open.employeeName,
+      employeeBarcode: '', source: opts.source || 'Station',
+      stateBefore: 'Out', stateAfter: open.status, idempotencyKey: opts.idempotencyKey || '' });
+    return open;
+  }
+  function currentAlertConditionsM(s) {
+    ensureV3(s.data);
+    var today = todayStr(), out = [];
+    s.data.records.forEach(function (r) {
+      if (r.status === 'Out' && r.dueAt && r.dueAt < today) {
+        out.push({ type: 'Overdue', subject: r.itemCode,
+          detail: r.itemName + ' was due back ' + r.dueAt + ' and is still out with ' + r.employeeName + '.',
+          key: 'overdue:' + r.id });
+      }
+    });
+    s.data.stock.forEach(function (r) {
+      var sku = findSkuM(s.data, r.sku);
+      if (sku && r.onHand <= sku.reorderPoint) {
+        out.push({ type: 'Low stock', subject: r.sku,
+          detail: r.sku + ' has ' + r.onHand + ' ' + (sku.unit || 'units') + ' left' +
+            (r.location ? ' at ' + r.location : '') + (r.bin ? ', bin ' + r.bin : '') +
+            '. The reorder point is ' + sku.reorderPoint + '.',
+          key: 'lowstock:' + r.sku + ':' + r.location + ':' + r.bin });
+      }
+    });
+    s.data.items.forEach(function (it) {
+      var block = readinessBlockM(it);
+      if (block) {
+        out.push({ type: 'Readiness', subject: it.code, detail: block,
+          key: 'readiness:' + it.code + ':' + it.calibDue + ':' + it.bumpDue });
+      }
+    });
+    return out;
+  }
+  function refreshAlertsM(s) {
+    ensureV3(s.data);
+    var conds = currentAlertConditionsM(s), seen = {};
+    conds.forEach(function (c) {
+      seen[c.key] = true;
+      var open = null;
+      s.data.alerts.forEach(function (a) { if (a.key === c.key && a.state === 'Open') open = a; });
+      if (!open) {
+        s.data.alerts.push({ id: 'mock-al-' + Date.now() + '-' + Math.floor(Math.random() * 99999),
+          type: c.type, subject: c.subject, detail: c.detail, key: c.key,
+          state: 'Open', createdAt: stamp(), resolvedAt: '' });
+      }
+    });
+    s.data.alerts.forEach(function (a) {
+      if (a.state === 'Open' && !seen[a.key]) { a.state = 'Resolved'; a.resolvedAt = stamp(); }
+    });
+    return s.data.alerts.filter(function (a) { return a.state === 'Open'; });
+  }
+  function parseCsvM(text) {
+    var rows = [], row = [], field = '', inQuotes = false;
+    text = String(text || '');
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      if (inQuotes) {
+        if (ch === '"') {
+          if (text.charAt(i + 1) === '"') { field += '"'; i++; } else inQuotes = false;
+        } else field += ch;
+      } else if (ch === '"') inQuotes = true;
+      else if (ch === ',') { row.push(field); field = ''; }
+      else if (ch === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+      else if (ch !== '\r') field += ch;
+    }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    return rows;
+  }
+  return {
+    signIn: function (loginName, password) {
+      var root = load();
+      var user = findUser(root, loginName);
+      if (!user || !user.active || String(password || '') !== user.password) {
+        throw new Error(SIGN_IN_ERROR);
+      }
+      var portal = portalOf(root, user.portalId);
+      if (!portal) throw new Error(SIGN_IN_ERROR);
+      if (!isOwnerPortalM(portal)) {
+        if (!portal.active) {
+          throw new Error('This portal is not active yet. It is waiting for activation.');
+        }
+        if (portalLapsedM(portal)) {
+          throw new Error('This portal\u2019s subscription has lapsed. Please contact Materials Management to renew it.');
+        }
+      }
+      return startSession(root, user);
+    },
+    createPortal: function (businessName, contactEmail, adminUsername, password) {
+      var root = load();
+      var portal = createPortalRecordM(root, businessName, contactEmail, adminUsername, password, false);
+      save(root);
+      return { pending: true, businessName: portal.name };
+    },
+    verifySession: function (token) {
+      try { var s = requireSession(token); return { ok: true, role: s.role, businessName: s.businessName, isOwnerPortal: s.isOwnerPortal }; }
+      catch (e) { return { ok: false }; }
+    },
+    endSession: function (token) {
+      var root = load(); delete root.sessions[token]; save(root); return { ok: true };
+    },
+    getState: function (token) {
+      var s = requireSession(token);
+      return { role: s.role, businessName: s.businessName, isOwnerPortal: s.isOwnerPortal,
+        outNow: s.data.records.filter(function (r) { return r.status === 'Out'; }),
+        history: s.data.records.slice().reverse().slice(0, 200),
+        items: s.data.items.slice() };
+    },
+    platformListPortals: function (token) {
+      var s = requireOwnerAdminSession(token);
+      return s.root.portals.map(function (p) { return portalSummaryM(s.root, p); });
+    },
+    platformSetPortalActive: function (token, portalId, active) {
+      var s = requireOwnerAdminSession(token);
+      var p = portalOf(s.root, portalId);
+      if (!p) throw new Error('That portal was not found.');
+      if (isOwnerPortalM(p) && !active) throw new Error('The owner portal cannot be switched off.');
+      p.active = !!active; save(s.root);
+      return { ok: true, portal: portalSummaryM(s.root, p) };
+    },
+    platformSetPortalPaidUntil: function (token, portalId, dateOrEmpty) {
+      var s = requireOwnerAdminSession(token);
+      var p = portalOf(s.root, portalId);
+      if (!p) throw new Error('That portal was not found.');
+      var date = String(dateOrEmpty || '').trim();
+      if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        throw new Error('Please use a date like 2027-01-31, or leave it blank.');
+      }
+      p.paidUntil = date; save(s.root);
+      return { ok: true, portal: portalSummaryM(s.root, p) };
+    },
+    platformCreatePortal: function (token, businessName, contactEmail, adminUsername, password) {
+      var s = requireOwnerAdminSession(token);
+      var p = createPortalRecordM(s.root, businessName, contactEmail, adminUsername, password, true);
+      save(s.root);
+      return { ok: true, portal: portalSummaryM(s.root, p) };
+    },
+    phoneDeviceScan: function (token, code) {
+      var s = requireSession(token);
+      var item = getItem(s.data, code);
+      var open = openRec(s.data, item.code);
+      if (open) {
+        doReturnM(s, open, { source: 'Phone' });
+        save(s.root);
+        return { action: 'returned', record: open, item: item,
+          message: item.name + ' returned. ' + open.employeeName + ' had it out.' };
+      }
+      save(s.root);
+      return { action: 'needsEmployee', item: item,
+        message: item.name + ' is free. Now scan the employee badge.' };
+    },
+    stationScan: function (token, empBarcode, code) {
+      var s = requireSession(token);
+      return pairToggle(s, empBarcode, code, 'Station');
+    },
+    stationVerifyBadge: function (token, empBarcode) {
+      var s = requireSession(token);
+      var holder = findHolder(s.data, empBarcode);
+      if (!holder) throw new Error('That employee barcode (' + cleanCode(empBarcode) + ') is not registered. An admin can add it in the Admin view.');
+      return { ok: true, employee: holder };
+    },
+    stationCheckout: function (token, empBarcode, code) {
+      var s = requireSession(token);
+      var holder = findHolder(s.data, empBarcode);
+      if (!holder) throw new Error('That employee barcode (' + cleanCode(empBarcode) + ') is not registered. An admin can add it in the Admin view.');
+      var item = getItem(s.data, code);
+      var open = openRec(s.data, item.code);
+      if (open) {
+        save(s.root);
+        return { action: 'alreadyOut', item: item, record: open, employee: holder,
+          message: item.name + ' (' + item.code + ') is already out. ' + open.employeeName + ' has it.' };
+      }
+      var blockMsg = lifecycleBlockM(item) || readinessBlockM(item);
+      if (blockMsg) {
+        save(s.root);
+        return { action: 'blocked', item: item, employee: holder, message: blockMsg };
+      }
+      var rec = doCheckoutM(s, item, holder, 'Station', '', '');
+      save(s.root);
+      return { action: 'checkedOut', record: rec, item: item, employee: holder,
+        message: item.name + ' checked out to ' + holder.name + '.' };
+    },
+    stationReturn: function (token, code) {
+      var s = requireSession(token);
+      var item = getItem(s.data, code);
+      var open = openRec(s.data, item.code);
+      if (!open) {
+        save(s.root);
+        return { action: 'notOut', item: item,
+          message: item.name + ' (' + item.code + ') is not out.' };
+      }
+      doReturnM(s, open, { source: 'Station' });
+      save(s.root);
+      return { action: 'returned', record: open, item: item,
+        message: item.name + ' returned. ' + open.employeeName + ' had it out.' };
+    },
+    phonePairScan: function (token, empBarcode, code) {
+      var s = requireSession(token);
+      return pairToggle(s, empBarcode, code, 'Phone');
+    },
+    getItemStatus: function (token, code) {
+      var s = requireSession(token);
+      var t = cleanCode(code);
+      var item = null;
+      for (var i = 0; i < s.data.items.length; i++) if (s.data.items[i].code === t) item = s.data.items[i];
+      if (!item && /^CODE-\d{3}$/.test(t)) item = { code: t, name: itemName(t) };
+      if (!item) return { known: false, itemCode: t };
+      var open = openRec(s.data, t);
+      return { known: true, item: item, out: !!open, record: open || null };
+    },
+    getOutNow: function (token) {
+      var s = requireSession(token);
+      return s.data.records.filter(function (r) { return r.status === 'Out'; });
+    },
+    getHistory: function (token) {
+      var s = requireSession(token);
+      return s.data.records.slice().reverse().slice(0, 200);
+    },
+    adminListEmployees: function (token) {
+      var s = requireAdminSession(token);
+      return s.data.employees.slice();
+    },
+    adminSaveEmployee: function (token, payload) {
+      var s = requireAdminSession(token);
+      var bc = cleanCode(payload.barcodeCode), existing = null;
+      for (var i = 0; i < s.data.employees.length; i++) {
+        if (s.data.employees[i].barcodeCode === bc) existing = s.data.employees[i];
+      }
+      var rec = { name: String(payload.name || '').trim(), email: cleanEmail(payload.email),
+        role: payload.role === 'admin' ? 'admin' : 'staff',
+        active: payload.active !== false, barcodeCode: bc };
+      if (existing) { var j = s.data.employees.indexOf(existing); s.data.employees[j] = rec; }
+      else s.data.employees.push(rec);
+      save(s.root); return { ok: true, employee: rec };
+    },
+    adminSetEmployeeActive: function (token, barcode, active) {
+      var s = requireAdminSession(token);
+      var e = null;
+      for (var i = 0; i < s.data.employees.length; i++) {
+        if (s.data.employees[i].barcodeCode === cleanCode(barcode)) e = s.data.employees[i];
+      }
+      if (e) { e.active = !!active; save(s.root); }
+      return { ok: true };
+    },
+    adminGetHistory: function (token) {
+      var s = requireAdminSession(token);
+      return s.data.records.slice().reverse();
+    },
+    adminExportCsv: function (token) {
+      var s = requireAdminSession(token);
+      function cell(v) {
+        var t = String(v === null || v === undefined ? '' : v);
+        return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+      }
+      var lines = ['Item Code,Item Name,Employee Email,Employee Name,Checked Out,Returned,Status,Source'];
+      s.data.records.forEach(function (r) {
+        lines.push([r.itemCode, r.itemName, r.employeeEmail, r.employeeName,
+          r.checkedOut, r.returned, r.status, r.source].map(cell).join(','));
+      });
+      return lines.join('\n');
+    },
+    adminExportData: function (token) {
+      var s = requireAdminSession(token);
+      var header = ['Item Code', 'Item Name', 'Employee Email', 'Employee Name',
+        'Checked Out', 'Returned', 'Status', 'Source'];
+      function row(r) {
+        return [r.itemCode, r.itemName, r.employeeEmail, r.employeeName,
+          r.checkedOut, r.returned, r.status, r.source];
+      }
+      return {
+        history: [header].concat(s.data.records.map(row)),
+        outNow: [header].concat(s.data.records.filter(function (r) { return r.status === 'Out'; }).map(row)),
+        employees: [['Name', 'Email', 'Role', 'Employee Barcode', 'Active']].concat(s.data.employees.map(function (e) {
+          return [e.name, e.email, e.role, e.barcodeCode, e.active ? 'Yes' : 'No'];
+        })),
+        items: [['Item Code', 'Item Name']].concat(s.data.items.map(function (it) { return [it.code, it.name]; })),
+        ledger: [['Entry ID', 'When', 'Type', 'Code', 'Name', 'Quantity', 'Employee Name',
+          'Employee Barcode', 'Actor Login', 'Source', 'State Before', 'State After', 'Due At',
+          'Reason', 'Reversal Of', 'Idempotency Key', 'Location', 'Bin']].concat(
+          (s.data.ledger || []).map(function (e) {
+            return [e.id, e.when, e.type, e.code, e.name, e.quantity, e.employeeName,
+              e.employeeBarcode, e.actor, e.source, e.stateBefore, e.stateAfter, e.dueAt,
+              e.reason, e.reversalOf, e.idempotencyKey, e.location, e.bin];
+          })),
+        skus: [['SKU', 'Name', 'Unit', 'Reorder Point', 'Category']].concat(
+          (s.data.skus || []).map(function (k) {
+            return [k.code, k.name, k.unit, k.reorderPoint, k.category];
+          })),
+        stock: [['SKU', 'Location', 'Bin', 'On Hand']].concat(
+          (s.data.stock || []).map(function (r) { return [r.sku, r.location, r.bin, r.onHand]; }))
+      };
+    },
+    adminListItems: function (token) {
+      var s = requireAdminSession(token);
+      return s.data.items.slice();
+    },
+    adminRenameItem: function (token, code, name) {
+      var s = requireAdminSession(token);
+      var item = getItem(s.data, code);
+      item.name = String(name || '').trim(); save(s.root);
+      return { ok: true, item: item };
+    },
+    adminSaveItem: function (token, payload) {
+      var s = requireAdminSession(token);
+      ensureV3(s.data);
+      var code = cleanCode(payload.code);
+      var item = null;
+      for (var i = 0; i < s.data.items.length; i++) if (s.data.items[i].code === code) item = s.data.items[i];
+      if (item) item.name = String(payload.name || '').trim();
+      else {
+        item = { code: code, name: String(payload.name || '').trim(), serial: '', category: '',
+          location: '', bin: '', lifecycle: '', condition: '', calibDue: '', bumpDue: '' };
+        s.data.items.push(item);
+      }
+      ensureV3(s.data);
+      ['serial', 'category', 'location', 'bin', 'calibDue', 'bumpDue'].forEach(function (k) {
+        var map = { serial: 'serial', category: 'category', location: 'location', bin: 'bin',
+          calibDue: 'calibDue', bumpDue: 'bumpDue' };
+        if (payload[map[k]] !== undefined && payload[map[k]] !== null) {
+          item[k] = String(payload[map[k]] || '').trim();
+        }
+      });
+      save(s.root); return { ok: true, item: item };
+    },
+    adminListPortalUsers: function (token) {
+      var s = requireAdminSession(token);
+      return s.root.users.filter(function (u) { return u.portalId === s.portalId; })
+        .map(function (u) {
+          return { username: u.username, role: u.role, active: u.active, self: u.username === s.login };
+        });
+    },
+    adminSavePortalUser: function (token, payload) {
+      var s = requireAdminSession(token);
+      payload = payload || {};
+      var username = cleanUsername(payload.username);
+      if (username.length < 3) throw new Error('Please enter a login name of at least 3 characters.');
+      var role = String(payload.role || 'staff').toLowerCase() === 'admin' ? 'admin' : 'staff';
+      if (username === s.login && role !== 'admin') {
+        throw new Error('You cannot change your own login from admin to staff.');
+      }
+      var password = payload.password === null || payload.password === undefined ? '' : String(payload.password);
+      if (password && password.length < 6) throw new Error('Passwords need at least 6 characters.');
+      var existing = findUser(s.root, username);
+      if (existing && existing.portalId !== s.portalId) {
+        throw new Error('That login name is already taken. Please choose another one.');
+      }
+      if (existing) {
+        existing.role = role;
+        if (password) existing.password = password;
+      } else {
+        if (!password) throw new Error('Please set a password of at least 6 characters for the new login.');
+        s.root.users.push({ username: username, password: password, portalId: s.portalId, role: role, active: true });
+      }
+      save(s.root);
+      return { ok: true };
+    },
+    adminSetPortalUserActive: function (token, username, active) {
+      var s = requireAdminSession(token);
+      var target = cleanUsername(username);
+      if (target === s.login && !active) throw new Error('You cannot switch off your own login.');
+      var user = findUser(s.root, target);
+      if (!user || user.portalId !== s.portalId) throw new Error('That login was not found.');
+      user.active = !!active; save(s.root);
+      return { ok: true };
+    },
+
+    /* ------------------------- 2.0 mock API ------------------------- */
+    resolveScan: function (token, code) {
+      var s = requireSession(token);
+      ensureV3(s.data);
+      var t = cleanCode(code);
+      var emp = findHolder(s.data, t);
+      if (emp) return { kind: 'employee', code: t, employee: emp };
+      var item = findItemM(s.data, t);
+      if (item) {
+        var open = openRec(s.data, t);
+        var block = lifecycleBlockM(item) || readinessBlockM(item);
+        return { kind: 'item', code: t, item: item, out: !!open,
+          holder: open ? open.employeeName : '', dueAt: open ? (open.dueAt || '') : '',
+          available: !open && !block, block: block };
+      }
+      var sku = findSkuM(s.data, t);
+      if (sku) {
+        return { kind: 'sku', code: t, sku: { code: sku.code, name: sku.name, unit: sku.unit,
+          reorderPoint: sku.reorderPoint, category: sku.category },
+          stock: skuRowsM(s.data, t).map(function (r) {
+            return { location: r.location, bin: r.bin, onHand: r.onHand };
+          }), totalOnHand: skuTotalM(s.data, t) };
+      }
+      return { kind: 'unknown', code: t };
+    },
+    batchTransact: function (token, payload) {
+      var s = requireSession(token);
+      ensureV3(s.data);
+      payload = payload || {};
+      var action = String(payload.action || '').toLowerCase();
+      if (['checkout', 'return', 'issue', 'receive'].indexOf(action) < 0) {
+        throw new Error('Choose checkout, return, issue, or receive.');
+      }
+      var lines = payload.lines || [];
+      if (!lines.length) throw new Error('Scan at least one line first.');
+      if (lines.length > 50) throw new Error('A batch can hold at most 50 lines.');
+      var idemKey = String(payload.idempotencyKey || '');
+      if (idemKey) {
+        var prior = s.data.ledger.filter(function (e) { return e.idempotencyKey === idemKey; });
+        if (prior.length) {
+          return { ok: true, action: action, idempotent: true, committed: true,
+            outcomes: prior.map(function (e) {
+              return { code: e.code, qty: e.quantity, status: 'committed', message: 'Recorded earlier.' };
+            }) };
+        }
+      }
+      var emp = null;
+      if (action === 'checkout' || action === 'issue') {
+        emp = findHolder(s.data, payload.employeeBarcode || '');
+        if (!emp) {
+          throw new Error('That employee barcode (' + cleanCode(payload.employeeBarcode || '') +
+            ') is not registered. An admin can add it in the Admin view.');
+        }
+      }
+      var seen = {}, outcomes = [], plan = [], rejected = false;
+      lines.forEach(function (line) {
+        var code = cleanCode(line.code);
+        var qty = Math.floor(Number(line.qty || 1));
+        var loc = String(line.location || ''), bin = String(line.bin || '');
+        var dupKey = code + '|' + loc + '|' + bin;
+        if (seen[dupKey]) {
+          outcomes.push({ code: code, qty: qty, status: 'duplicate', message: 'Scanned twice in this batch; counted once.' });
+          return;
+        }
+        seen[dupKey] = true;
+        function fail(msg) { outcomes.push({ code: code, qty: qty, status: 'rejected', message: msg }); rejected = true; }
+        if (!code) { fail('No code on this line.'); return; }
+        if (!(qty >= 1)) { fail('The quantity must be at least 1.'); return; }
+        if (action === 'checkout') {
+          var item = findItemM(s.data, code);
+          if (!item) { fail(code + ' is not registered. An admin can add it in the Admin view.'); return; }
+          if (openRec(s.data, code)) {
+            var o = openRec(s.data, code);
+            fail(item.name + ' (' + code + ') is already out. ' + o.employeeName + ' has it.'); return;
+          }
+          var block = lifecycleBlockM(item) || readinessBlockM(item);
+          if (block) { fail(block); return; }
+          outcomes.push({ code: code, qty: 1, status: 'ready', message: '' });
+          plan.push({ kind: 'checkout', item: item });
+        } else if (action === 'return') {
+          var open2 = openRec(s.data, code);
+          if (!open2) { fail(code + ' is not out, so it cannot be returned.'); return; }
+          outcomes.push({ code: code, qty: 1, status: 'ready', message: '' });
+          plan.push({ kind: 'return', open: open2 });
+        } else {
+          var sku = findSkuM(s.data, code);
+          if (!sku) { fail(code + ' is not a registered material.'); return; }
+          if (action === 'issue') {
+            var avail = skuRowsM(s.data, code)
+              .filter(function (r) { return !loc && !bin ? true : (r.location === loc && r.bin === bin); })
+              .reduce(function (a, r) { return a + r.onHand; }, 0);
+            if (avail < qty) { fail('Only ' + avail + ' on hand for ' + code + '.'); return; }
+          }
+          outcomes.push({ code: code, qty: qty, status: 'ready', message: '' });
+          plan.push({ kind: action, sku: sku, qty: qty, location: loc, bin: bin });
+        }
+      });
+      if (rejected) {
+        outcomes.forEach(function (o) { if (o.status === 'ready') o.status = 'notCommitted'; });
+        return { ok: false, action: action, committed: false,
+          message: 'Nothing was recorded: fix the lines marked below and confirm again.', outcomes: outcomes };
+      }
+      var oi = 0;
+      outcomes.forEach(function (o) {
+        if (o.status !== 'ready') return;
+        var step = plan[oi++];
+        if (step.kind === 'checkout') {
+          doCheckoutM(s, step.item, emp, 'Batch', payload.dueAt || '', idemKey);
+          o.status = 'committed';
+          o.message = step.item.name + ' checked out to ' + emp.name + '.';
+        } else if (step.kind === 'return') {
+          doReturnM(s, step.open, { source: 'Batch', idempotencyKey: idemKey });
+          o.status = 'committed';
+          o.message = step.open.itemName + ' returned.';
+        } else if (step.kind === 'issue') {
+          adjustStockM(s, step.sku.code, step.location, step.bin, -step.qty);
+          ledgerPushM(s, { type: 'ISSUE', code: step.sku.code, name: step.sku.name, quantity: step.qty,
+            employeeName: emp.name, employeeBarcode: emp.barcodeCode, source: 'Batch',
+            idempotencyKey: idemKey, location: step.location, bin: step.bin });
+          o.status = 'committed';
+          o.message = step.qty + ' ' + (step.sku.unit || 'units') + ' of ' + step.sku.name + ' issued to ' + emp.name + '.';
+        } else if (step.kind === 'receive') {
+          adjustStockM(s, step.sku.code, step.location, step.bin, step.qty);
+          ledgerPushM(s, { type: 'RECEIVE', code: step.sku.code, name: step.sku.name, quantity: step.qty,
+            source: 'Batch', idempotencyKey: idemKey, location: step.location, bin: step.bin });
+          o.status = 'committed';
+          o.message = step.qty + ' ' + (step.sku.unit || 'units') + ' of ' + step.sku.name + ' received.';
+        }
+      });
+      save(s.root);
+      return { ok: true, action: action, committed: true, outcomes: outcomes };
+    },
+    returnWithCondition: function (token, code, condition, note) {
+      var s = requireSession(token);
+      ensureV3(s.data);
+      var item = findItemM(s.data, code);
+      if (!item) {
+        item = getItem(s.data, code);
+      }
+      var open = openRec(s.data, item.code);
+      if (!open) {
+        save(s.root);
+        return { action: 'notOut', item: item, message: item.name + ' (' + item.code + ') is not out.' };
+      }
+      var cond = String(condition || 'Good');
+      doReturnM(s, open, { source: 'Station', condition: cond, damageNote: String(note || '') });
+      var quarantined = false;
+      if (cond === 'Damaged') {
+        item.lifecycle = 'Quarantined';
+        item.condition = 'Damaged';
+        ledgerPushM(s, { type: 'QUARANTINE', code: item.code, name: item.name,
+          source: 'Station', stateBefore: 'Out', stateAfter: 'Quarantined',
+          reason: String(note || 'Reported damaged on return.') });
+        quarantined = true;
+      }
+      save(s.root);
+      return { action: 'returned', record: open, item: item, quarantined: quarantined,
+        message: item.name + ' returned' + (quarantined
+          ? ' and quarantined: it cannot go out again until an admin releases it.' : '.') };
+    },
+    search: function (token, query) {
+      var s = requireSession(token);
+      ensureV3(s.data);
+      var q = String(query || '').trim().toLowerCase();
+      var res = { items: [], skus: [], employees: [] };
+      if (!q) return res;
+      function hit() {
+        for (var i = 0; i < arguments.length; i++) {
+          if (String(arguments[i] || '').toLowerCase().indexOf(q) >= 0) return true;
+        }
+        return false;
+      }
+      s.data.items.forEach(function (it) {
+        if (res.items.length < 50 && hit(it.code, it.name, it.serial, it.category, it.location, it.bin)) {
+          var open = openRec(s.data, it.code);
+          res.items.push({ item: it, out: !!open, holder: open ? open.employeeName : '' });
+        }
+      });
+      s.data.skus.forEach(function (k) {
+        if (res.skus.length < 50 && hit(k.code, k.name, k.category)) {
+          res.skus.push({ code: k.code, name: k.name, unit: k.unit,
+            totalOnHand: skuTotalM(s.data, k.code) });
+        }
+      });
+      s.data.employees.forEach(function (e) {
+        if (res.employees.length < 50 && hit(e.name, e.email, e.barcodeCode)) res.employees.push(e);
+      });
+      return res;
+    },
+    getAlerts: function (token) {
+      var s = requireAdminSession(token);
+      var open = refreshAlertsM(s);
+      save(s.root);
+      return open.slice().reverse();
+    },
+    getDashboard: function (token) {
+      var s = requireAdminSession(token);
+      ensureV3(s.data);
+      var outRecs = s.data.records.filter(function (r) { return r.status === 'Out'; });
+      var today = todayStr();
+      var overdue = outRecs.filter(function (r) { return r.dueAt && r.dueAt < today; }).length;
+      var byState = { Available: 0, Out: outRecs.length, Quarantined: 0, Maintenance: 0, Lost: 0, Retired: 0 };
+      s.data.items.forEach(function (it) {
+        if (it.lifecycle && byState[it.lifecycle] !== undefined) byState[it.lifecycle]++;
+        else if (!openRec(s.data, it.code)) byState.Available++;
+      });
+      var low = 0;
+      s.data.stock.forEach(function (r) {
+        var sku = findSkuM(s.data, r.sku);
+        if (sku && r.onHand <= sku.reorderPoint) low++;
+      });
+      var openAlerts = refreshAlertsM(s);
+      var net = 0;
+      var byId = {};
+      s.data.ledger.forEach(function (e) { byId[e.id] = e; });
+      s.data.ledger.forEach(function (e) {
+        if (e.type === 'CHECKOUT') net++;
+        else if (e.type === 'RETURN' || e.type === 'LOST') net--;
+        else if (e.type === 'REVERSAL') {
+          var orig = byId[e.reversalOf];
+          if (orig && orig.type === 'CHECKOUT') net--;
+          else if (orig && (orig.type === 'RETURN' || orig.type === 'LOST')) net++;
+        }
+      });
+      save(s.root);
+      return { businessName: s.businessName, itemsTotal: s.data.items.length,
+        available: byState.Available, outNow: outRecs.length, overdue: overdue,
+        quarantined: byState.Quarantined, maintenance: byState.Maintenance,
+        lost: byState.Lost, retired: byState.Retired,
+        skusTotal: s.data.skus.length, lowStockCount: low, openAlerts: openAlerts.length,
+        ledgerEntries: s.data.ledger.length,
+        outList: outRecs.map(function (r) {
+          return { itemCode: r.itemCode, itemName: r.itemName, employeeName: r.employeeName,
+            checkedOut: r.checkedOut, dueAt: r.dueAt || '' };
+        }),
+        reconcile: { openLoans: outRecs.length, ledgerNet: net, match: net === outRecs.length } };
+    },
+    adminListConfig: function (token) {
+      var s = requireAdminSession(token);
+      ensureV3(s.data);
+      var out = { Category: [], Location: [], Bin: [], Department: [], Crew: [] };
+      s.data.config.forEach(function (c) { if (out[c.kind]) out[c.kind].push(c); });
+      return out;
+    },
+    adminSaveConfig: function (token, kind, name, active) {
+      var s = requireAdminSession(token);
+      ensureV3(s.data);
+      kind = String(kind || '');
+      if (['Category', 'Location', 'Bin', 'Department', 'Crew'].indexOf(kind) < 0) {
+        throw new Error('That kind of list entry is not supported.');
+      }
+      name = String(name || '').trim();
+      if (!name) throw new Error('Please enter a name.');
+      var existing = null;
+      s.data.config.forEach(function (c) {
+        if (c.kind === kind && c.name.toLowerCase() === name.toLowerCase()) existing = c;
+      });
+      if (existing) existing.active = active !== false;
+      else s.data.config.push({ kind: kind, name: name, active: active !== false });
+      save(s.root);
+      return { ok: true };
+    },
+    adminListSkus: function (token) {
+      var s = requireAdminSession(token);
+      ensureV3(s.data);
+      return s.data.skus.map(function (k) {
+        return { code: k.code, name: k.name, unit: k.unit, reorderPoint: k.reorderPoint,
+          category: k.category, totalOnHand: skuTotalM(s.data, k.code),
+          stock: skuRowsM(s.data, k.code).map(function (r) {
+            return { location: r.location, bin: r.bin, onHand: r.onHand };
+          }) };
+      });
+    },
+    adminSaveSku: function (token, payload) {
+      var s = requireAdminSession(token);
+      ensureV3(s.data);
+      payload = payload || {};
+      var code = cleanCode(payload.code);
+      if (!code) throw new Error('Please enter the material code (SKU).');
+      var name = String(payload.name || '').trim();
+      if (!name) throw new Error('Please enter the material name.');
+      var rp = Math.floor(Number(payload.reorderPoint || 0));
+      if (!(rp >= 0)) throw new Error('The reorder point cannot be below zero.');
+      var sku = findSkuM(s.data, code);
+      if (sku) {
+        sku.name = name; sku.unit = String(payload.unit || 'each');
+        sku.reorderPoint = rp; sku.category = String(payload.category || '');
+      } else {
+        sku = { code: code, name: name, unit: String(payload.unit || 'each'),
+          reorderPoint: rp, category: String(payload.category || '') };
+        s.data.skus.push(sku);
+      }
+      save(s.root);
+      return { ok: true, sku: sku };
+    },
+    adminImportItems: function (token, csvText, commit) {
+      var s = requireAdminSession(token);
+      ensureV3(s.data);
+      var rows = parseCsvM(csvText).filter(function (r) {
+        return r.join('').trim() !== '';
+      });
+      if (rows.length < 2) throw new Error('The file needs a header row and at least one item row.');
+      var header = rows[0].map(function (h) { return String(h || '').trim().toLowerCase(); });
+      function col() {
+        for (var i = 0; i < arguments.length; i++) {
+          var ix = header.indexOf(arguments[i]);
+          if (ix >= 0) return ix;
+        }
+        return -1;
+      }
+      var ix = { code: col('code', 'tag', 'item code'), name: col('name', 'item name'),
+        serial: col('serial', 'serial number'), category: col('category'),
+        location: col('location'), bin: col('bin'),
+        calib: col('calibration due', 'calibration'), bump: col('bump test due', 'bump test') };
+      if (ix.code < 0 || ix.name < 0) {
+        throw new Error('The first row must include Code and Name columns.');
+      }
+      function val(r, i) { return i < 0 ? '' : String(r[i] === undefined ? '' : r[i]).trim(); }
+      var seen = {}, results = [], staged = [];
+      for (var r = 1; r < rows.length; r++) {
+        var row = rows[r];
+        var code = cleanCode(val(row, ix.code));
+        var result = { row: r + 1, code: code, status: 'ok', message: '' };
+        if (!code) { result.status = 'error'; result.message = 'No code in this row.'; }
+        else if (!val(row, ix.name)) { result.status = 'error'; result.message = 'No name in this row.'; }
+        else if (seen[code]) { result.status = 'error'; result.message = 'This code appears twice in the file.'; }
+        else if (findItemM(s.data, code)) { result.status = 'error'; result.message = 'This code is already registered.'; }
+        else {
+          seen[code] = true;
+          staged.push({ code: code, name: val(row, ix.name), serial: val(row, ix.serial),
+            category: val(row, ix.category), location: val(row, ix.location), bin: val(row, ix.bin),
+            calibDue: val(row, ix.calib), bumpDue: val(row, ix.bump) });
+        }
+        results.push(result);
+      }
+      var imported = 0;
+      if (commit) {
+        staged.forEach(function (it) {
+          it.lifecycle = ''; it.condition = '';
+          s.data.items.push(it); imported++;
+        });
+        save(s.root);
+      }
+      var errors = results.filter(function (x) { return x.status === 'error'; }).length;
+      return { committed: !!commit, totalRows: results.length,
+        okCount: staged.length, errorCount: errors, imported: imported, rows: results };
+    },
+    adminListLedger: function (token, limit) {
+      var s = requireAdminSession(token);
+      ensureV3(s.data);
+      var n = Math.floor(Number(limit || 200));
+      if (!(n >= 1)) n = 200;
+      if (n > 1000) n = 1000;
+      return s.data.ledger.slice().reverse().slice(0, n);
+    },
+    adminExportLedgerCsv: function (token) {
+      var s = requireAdminSession(token);
+      ensureV3(s.data);
+      function cell(v) {
+        var t = String(v === null || v === undefined ? '' : v);
+        return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+      }
+      var lines = [['Entry ID', 'When', 'Type', 'Code', 'Name', 'Quantity', 'Employee Name',
+        'Employee Barcode', 'Actor Login', 'Source', 'State Before', 'State After', 'Due At',
+        'Reason', 'Reversal Of', 'Idempotency Key', 'Location', 'Bin'].join(',')];
+      s.data.ledger.forEach(function (e) {
+        lines.push([e.id, e.when, e.type, e.code, e.name, e.quantity, e.employeeName,
+          e.employeeBarcode, e.actor, e.source, e.stateBefore, e.stateAfter, e.dueAt,
+          e.reason, e.reversalOf, e.idempotencyKey, e.location, e.bin].map(cell).join(','));
+      });
+      return lines.join('\n');
+    },
+    adminCorrectEntry: function (token, entryId, reason) {
+      var s = requireAdminSession(token);
+      ensureV3(s.data);
+      reason = String(reason || '').trim();
+      if (!reason) throw new Error('Please give a reason for the correction.');
+      var entry = null;
+      s.data.ledger.forEach(function (e) { if (e.id === entryId) entry = e; });
+      if (!entry) throw new Error('That ledger entry was not found.');
+      if (entry.type === 'REVERSAL') throw new Error('A correction entry cannot itself be corrected.');
+      var already = s.data.ledger.some(function (e) { return e.type === 'REVERSAL' && e.reversalOf === entryId; });
+      if (already) throw new Error('That entry has already been corrected.');
+      if (entry.type === 'CHECKOUT') {
+        var open = openRec(s.data, entry.code);
+        if (open && open.employeeName === entry.employeeName) {
+          open.returned = stamp(); open.status = 'Returned';
+          open.returnActor = s.login; open.returnCondition = 'Correction';
+        }
+      } else if (entry.type === 'RETURN' || entry.type === 'LOST') {
+        var item = findItemM(s.data, entry.code);
+        if (item && !openRec(s.data, entry.code)) {
+          var past = null;
+          for (var i = s.data.records.length - 1; i >= 0; i--) {
+            if (s.data.records[i].itemCode === entry.code) { past = s.data.records[i]; break; }
+          }
+          s.data.records.push({ id: 'mock-' + Date.now() + '-' + Math.floor(Math.random() * 9999),
+            itemCode: entry.code, itemName: entry.name,
+            employeeEmail: past ? past.employeeEmail : '', employeeName: entry.employeeName,
+            checkedOut: stamp(), returned: '', status: 'Out', source: 'Correction',
+            dueAt: entry.dueAt || '', returnActor: '', returnCondition: '', damageNote: '' });
+          if (entry.type === 'LOST' && item.lifecycle === 'Lost') item.lifecycle = '';
+        }
+      } else if (entry.type === 'ISSUE') {
+        adjustStockM(s, entry.code, entry.location, entry.bin, entry.quantity);
+      } else if (entry.type === 'RECEIVE') {
+        adjustStockM(s, entry.code, entry.location, entry.bin, -entry.quantity);
+      } else if (entry.type === 'QUARANTINE') {
+        var it2 = findItemM(s.data, entry.code);
+        if (it2 && it2.lifecycle === 'Quarantined') it2.lifecycle = '';
+      } else {
+        throw new Error('Entries of type ' + entry.type +
+          ' are corrected from the item controls, not the ledger.');
+      }
+      var reversal = ledgerPushM(s, { type: 'REVERSAL', code: entry.code, name: entry.name,
+        quantity: entry.quantity, employeeName: entry.employeeName,
+        employeeBarcode: entry.employeeBarcode, source: 'Correction',
+        stateBefore: entry.stateAfter, stateAfter: entry.stateBefore,
+        reason: reason, reversalOf: entry.id, location: entry.location, bin: entry.bin });
+      save(s.root);
+      return { ok: true, reversal: reversal };
+    },
+    adminSetItemState: function (token, code, stateValue, reason) {
+      var s = requireAdminSession(token);
+      ensureV3(s.data);
+      var item = findItemM(s.data, code);
+      if (!item) throw new Error('That item is not registered.');
+      var target = String(stateValue || '');
+      if (['Available', 'Quarantined', 'Maintenance', 'Lost', 'Retired'].indexOf(target) < 0) {
+        throw new Error('That state is not supported.');
+      }
+      var open = openRec(s.data, item.code);
+      if (open && target !== 'Lost') {
+        throw new Error(item.code + ' is out with ' + open.employeeName +
+          '; it cannot change state until it is returned.');
+      }
+      var before = item.lifecycle || 'Available';
+      if (target === 'Lost' && open) {
+        doReturnM(s, open, { source: 'Admin', status: 'Lost' });
+      }
+      item.lifecycle = target === 'Available' ? '' : target;
+      if (target === 'Available') item.condition = '';
+      ledgerPushM(s, { type: target === 'Available' ? 'STATE' :
+          (target === 'Quarantined' ? 'QUARANTINE' : 'STATE'),
+        code: item.code, name: item.name, source: 'Admin',
+        stateBefore: before, stateAfter: target, reason: String(reason || '') });
+      save(s.root);
+      return { ok: true, item: item };
+    },
+    adminRecordInspection: function (token, code, kind, dueDate) {
+      var s = requireAdminSession(token);
+      ensureV3(s.data);
+      var item = findItemM(s.data, code);
+      if (!item) throw new Error('That item is not registered.');
+      var due = String(dueDate || '').trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(due)) {
+        throw new Error('Please give the new due date as YYYY-MM-DD.');
+      }
+      if (kind === 'calibration') item.calibDue = due;
+      else if (kind === 'bump') item.bumpDue = due;
+      else throw new Error('Choose calibration or bump test.');
+      ledgerPushM(s, { type: 'INSPECTION', code: item.code, name: item.name, source: 'Admin',
+        stateAfter: (kind === 'calibration' ? 'Calibration due ' : 'Bump test due ') + due });
+      save(s.root);
+      return { ok: true, item: item };
+    }
+  };
+})();
+</script>
+<script>
+/* ------------------------------ sign in ------------------------------ */
+function saveSession() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify({ login: state.login, token: state.token, role: state.role, businessName: state.businessName, isOwnerPortal: !!state.isOwnerPortal })); } catch (e) {}
+}
+function clearSession() {
+  state.login = ''; state.token = ''; state.role = ''; state.businessName = ''; state.isOwnerPortal = false;
+  try { localStorage.removeItem(LS_KEY); } catch (e) {}
+}
+function businessLabel() {
+  return state.businessName || 'Wastewater Linear Collections';
+}
+function showGate() {
+  el('appHeader').classList.add('hidden');
+  el('gateView').classList.remove('hidden');
+  el('appView').classList.add('hidden');
+  el('signOutBtn').classList.add('hidden');
+  el('whoLabel').textContent = 'Wastewater Linear Collections';
+  showSigninForm();
+}
+function enterApp() {
+  el('appHeader').classList.remove('hidden');
+  el('gateView').classList.add('hidden');
+  el('appView').classList.remove('hidden');
+  el('signOutBtn').classList.remove('hidden');
+  el('whoLabel').textContent = businessLabel();
+  el('stationBizName').textContent = businessLabel();
+  el('phoneWho').textContent = '';
+  el('adminNav').classList.toggle('hidden', state.role !== 'admin');
+  resetPair();
+  setMode(state.mode);
+  showView('scan');
+  refreshState();
+}
+function signIn() {
+  var login = el('gateUser').value.trim().toUpperCase();
+  var password = el('gatePassword').value.trim();
+  if (!login) { setStatus('gateStatus', 'Please enter the login name.'); return; }
+  if (!password) { setStatus('gateStatus', 'Please enter the password.'); return; }
+  var btn = el('signInBtn'); btn.disabled = true;
+  setStatus('gateStatus', 'Signing in...');
+  api('signIn', login, password).then(function (res) {
+    btn.disabled = false;
+    state.token = res.token; state.role = res.role; state.login = login;
+    state.businessName = res.businessName || '';
+    state.isOwnerPortal = !!res.isOwnerPortal;
+    saveSession();
+    enterApp();
+  }).catch(function (e) { btn.disabled = false; setStatus('gateStatus', e.message); });
+}
+/* Business portal requests: the gate swaps between the sign in form
+ * and the request a portal form. A request creates the portal
+ * switched off, so there is no session to land in: the answer is a
+ * pending result, and the business signs in only after the platform
+ * owner activates the portal. */
+function showSignupForm() {
+  el('gateCard').classList.add('hidden');
+  el('signupCard').classList.remove('hidden');
+}
+function showSigninForm() {
+  el('signupCard').classList.add('hidden');
+  el('gateCard').classList.remove('hidden');
+}
+function createPortal() {
+  var name = el('signupBusiness').value.trim();
+  var email = el('signupEmail').value.trim();
+  var username = el('signupUser').value.trim();
+  var password = el('signupPassword').value;
+  var password2 = el('signupPassword2').value;
+  if (!name) { setStatus('signupStatus', 'Please enter the business name.'); return; }
+  if (!email) { setStatus('signupStatus', 'Please enter a contact email.'); return; }
+  if (username.trim().length < 3) { setStatus('signupStatus', 'Please choose a login name of at least 3 characters.'); return; }
+  if (password.length < 6) { setStatus('signupStatus', 'Please choose a password of at least 6 characters.'); return; }
+  if (password !== password2) { setStatus('signupStatus', 'The two passwords do not match.'); return; }
+  var btn = el('signupBtn'); btn.disabled = true;
+  setStatus('signupStatus', 'Requesting your portal...');
+  api('createPortal', name, email, username, password).then(function (res) {
+    btn.disabled = false;
+    if (res && res.pending) {
+      setStatus('signupStatus', 'Your portal for ' + (res.businessName || name) +
+        ' was created and is waiting for activation. We will email ' + email +
+        ' when it is ready to sign in.', true);
+    } else {
+      setStatus('signupStatus', 'Your portal request was sent and is waiting for activation.', true);
+    }
+  }).catch(function (e) { btn.disabled = false; setStatus('signupStatus', e.message); });
+}
+function signOut() {
+  stopCamera();
+  stopStationCamera();
+  api('endSession', state.token).catch(function () {});
+  clearSession();
+  showGate();
+}
+
+/* ----------------------------- navigation ---------------------------- */
+function showView(name) {
+  ['scan', 'out', 'history'].forEach(function (v) {
+    el('view-' + v).classList.toggle('hidden', v !== name);
+  });
+  document.querySelectorAll('nav [data-nav]').forEach(function (b) {
+    b.classList.toggle('on', b.getAttribute('data-nav') === name);
+  });
+  if (name === 'scan' && state.mode === 'station') focusScanInput();
+  if (name !== 'scan') { stopCamera(); stopStationCamera(); }
+}
+
+/* ------------------------------ rendering ---------------------------- */
+function refreshState() {
+  return api('getState', state.token).then(function (s) {
+    state.outNow = s.outNow; state.history = s.history; state.items = s.items;
+    if (typeof s.isOwnerPortal === 'boolean') state.isOwnerPortal = s.isOwnerPortal;
+    if (s.businessName && s.businessName !== state.businessName) {
+      state.businessName = s.businessName;
+      el('whoLabel').textContent = businessLabel();
+      el('stationBizName').textContent = businessLabel();
+      saveSession();
+    }
+    renderOut(); renderHistory();
+    el('outBadge').textContent = s.outNow.length;
+    el('outBadge').classList.toggle('hidden', s.outNow.length === 0);
+  }).catch(function (e) {
+    if (/sign in/i.test(e.message)) { clearSession(); showGate(); }
+  });
+}
+function recordRow(r, showDuration) {
+  var meta = esc(r.employeeName) + ' &middot; out ' + esc(r.checkedOut);
+  if (r.returned) meta += ' &middot; back ' + esc(r.returned);
+  else if (showDuration) meta += ' &middot; ' + esc(durationText(r.checkedOut));
+  meta += ' &middot; via ' + esc(r.source || '');
+  var tag = r.status === 'Out' ? '<span class="tag out">Out</span>' : '<span class="tag back">Returned</span>';
+  return '<div class="row"><div class="main">' + esc(r.itemName) +
+    ' <span style="color:#44566b;font-size:14px">(' + esc(r.itemCode) + ')</span> ' + tag +
+    '</div><div class="meta">' + meta + '</div></div>';
+}
+function renderOut() {
+  el('outList').innerHTML = state.outNow.length
+    ? state.outNow.map(function (r) { return recordRow(r, true); }).join('')
+    : '<p>Nothing is out right now.</p>';
+}
+function renderHistory() {
+  el('historyList').innerHTML = state.history.length
+    ? state.history.map(function (r) { return recordRow(r, false); }).join('')
+    : '<p>No records yet.</p>';
+}
+function resultHtml(res, isError) {
+  if (isError) return '<div class="result err">' + esc(res) + '</div>';
+  var cls = res.action === 'returned' ? 'back' : 'out';
+  return '<div class="result ' + cls + '">' + esc(res.message) + '</div>';
+}
+
+/* Scan result popup (Adrian, 2026-12-02): after a scan completes, the
+ * employee sees a clear Signed Out or Signed Back In popup with the
+ * item name. Both popups stay for five seconds, then close on their
+ * own; a tap closes one sooner. Shown by every scan flow: the phone
+ * pair flow, the device only return, and the station flow. */
+var popupTimer = null;
+function showScanPopup(res) {
+  if (!res || (res.action !== 'checkedOut' && res.action !== 'returned')) return;
+  var item = res.item || {};
+  var label = (item.name || res.record.itemName || '') + ' (' + (item.code || res.record.itemCode || '') + ')';
+  if (popupTimer) { clearTimeout(popupTimer); popupTimer = null; }
+  if (res.action === 'checkedOut') {
+    el('scanPopupCard').className = 'popup';
+    el('scanPopupTitle').textContent = 'Signed Out';
+    var who = (res.employee && res.employee.name) || res.record.employeeName || '';
+    el('scanPopupSub').textContent = label + ' is signed out to ' + who + '.';
+    el('scanPopupHint').textContent = 'Tap anywhere to close.';
+  } else {
+    el('scanPopupCard').className = 'popup back';
+    el('scanPopupTitle').textContent = 'Signed Back In';
+    el('scanPopupSub').textContent = label + ' is signed back in.';
+    el('scanPopupHint').textContent = '';
+  }
+  el('scanPopup').classList.remove('hidden');
+  successTone();
+  popupTimer = setTimeout(hideScanPopup, 5000);
+}
+function hideScanPopup() {
+  if (popupTimer) { clearTimeout(popupTimer); popupTimer = null; }
+  var p = el('scanPopup'); if (p) p.classList.add('hidden');
+}
+
+/* ----------------------------- phone scan ---------------------------- */
+/* Two scans pair into one record: the employee badge and the device,
+ * in either order. The login is never the employee; the badge decides
+ * whose name the device goes out under. One shortcut: a device that
+ * is out comes back on a device scan alone, no badge needed. */
+function renderPairStatus() {
+  var device = state.pair.deviceCode ? state.pair.deviceCode : 'not scanned yet';
+  var employee = state.pair.empBarcode ? 'badge ' + state.pair.empBarcode : 'not scanned yet';
+  el('pairStatus').textContent = 'Device: ' + device + '  ·  Employee: ' + employee;
+}
+function resetPair() {
+  state.pair.deviceCode = ''; state.pair.empBarcode = '';
+  renderPairStatus();
+}
+function handlePhoneScan(code, slot) {
+  code = String(code || '').trim().toUpperCase();
+  if (!code) return;
+  if (slot === 'employee') state.pair.empBarcode = code;
+  else state.pair.deviceCode = code;
+  /* Instant echo (Dec 3, 2026): show the code at once while the
+   * server answers; submitPair replaces this in every path. */
+  el('phoneResult').innerHTML = '<div class="result">' + esc(code) + ' — recording…</div>';
+  renderPairStatus();
+  submitPair();
+}
+function submitPair() {
+  var deviceCode = state.pair.deviceCode;
+  var empBarcode = state.pair.empBarcode;
+  if (!deviceCode) return;  // still waiting for the device scan
+  if (empBarcode) {
+    api('phonePairScan', state.token, empBarcode, deviceCode).then(function (res) {
+      el('phoneResult').innerHTML = resultHtml(res, false);
+      showScanPopup(res);
+      el('manualCode').value = '';
+      resetPair();
+      refreshState();
+    }).catch(function (e) {
+      errorTone();
+      el('phoneResult').innerHTML = resultHtml(e.message, true);
+      resetPair();
+    });
+    return;
+  }
+  // Device only: an out device comes straight back. A free device
+  // stays in the pair and the app asks for the employee badge.
+  api('phoneDeviceScan', state.token, deviceCode).then(function (res) {
+    if (res.action === 'returned') {
+      el('phoneResult').innerHTML = resultHtml(res, false);
+      showScanPopup(res);
+      el('manualCode').value = '';
+      resetPair();
+      refreshState();
+    } else {
+      el('phoneResult').innerHTML = '<div class="result back">' + esc(res.message) + '</div>';
+      renderPairStatus();
+    }
+  }).catch(function (e) {
+    errorTone();
+    el('phoneResult').innerHTML = resultHtml(e.message, true);
+    resetPair();
+  });
+}
+function processItemCode(code) { handlePhoneScan(code, 'device'); }
+
+/* ------------------------------- camera ------------------------------ */
+/* Three ways in, best first:
+ * 1. The browser's own BarcodeDetector (Android Chrome) reads the live
+ *    camera feed.
+ * 2. The ZXing reader (loaded from a CDN at the end of this file) reads
+ *    the live camera feed, viewfinder style, and beeps when it catches
+ *    a code. This is the path that works on iPhones, where Safari has
+ *    no BarcodeDetector. The scan button waits for the reader to
+ *    finish loading before choosing this path.
+ * 3. Photo capture: the person takes a photo of the barcode and ZXing
+ *    reads the code from the photo. This is the fallback when the live
+ *    camera cannot open inside the app window, which some phones block.
+ * Typing the code by hand always works as the last resort. */
+var camStream = null, camTimer = null, camDetector = null;
+var zxingControls = null;
+function stopCamera() {
+  if (camTimer) { clearInterval(camTimer); camTimer = null; }
+  if (zxingControls) { try { zxingControls.stop(); } catch (e) {} zxingControls = null; }
+  if (camStream) { camStream.getTracks().forEach(function (t) { t.stop(); }); camStream = null; }
+  // Release the video elements too. Safari keeps the camera indicator
+  // lit while a video element still holds the stream, even after the
+  // tracks stop (Adrian, Dec 4, 2026: the red camera notice lingered
+  // after closing the scanner). The station camera already did this.
+  ['camVideo', 'lookupVideo'].forEach(function (id) {
+    var v = el(id);
+    if (v) { try { v.pause(); } catch (e) {} try { v.srcObject = null; } catch (e) {} }
+  });
+  el('cameraBox').classList.add('hidden');
+  var lb = el('lookupBox'); if (lb) lb.classList.add('hidden');
+}
+/* A short two tone beep when a barcode is caught, like a scanner.
+ * iPhone note (Dec 3, 2026): Safari only lets a page make sound
+ * after the person has tapped something, and an audio context made
+ * later, at scan time, stays silent. So the context is created and
+ * unlocked on every tap (the listener below), long before any scan,
+ * and the scan sounds reuse it. The phone's silent switch can still
+ * mute web audio; nothing in a page can override that. */
+var audioCtx = null;
+function unlockAudio() {
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) {}
+}
+document.addEventListener('pointerdown', unlockAudio);
+document.addEventListener('touchend', unlockAudio);
+function tone_(freq, at, dur, vol) {
+  if (!audioCtx) return;
+  var t = audioCtx.currentTime + at;
+  var osc = audioCtx.createOscillator();
+  var gain = audioCtx.createGain();
+  osc.type = 'sine'; osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(t); osc.stop(t + dur + 0.02);
+}
+function beep() {
+  unlockAudio();
+  if (!audioCtx) return;
+  try { tone_(880, 0, 0.1, 0.5); tone_(1318, 0.09, 0.11, 0.5); } catch (e) {}
+}
+/* Confirmation sound: the scan was recorded, in or out. A rising
+ * pair, clearly different from the short scan beep, so it can be
+ * told by ear alone (Adrian, Dec 3, 2026). */
+function successTone() {
+  unlockAudio();
+  if (!audioCtx) return;
+  try { tone_(659, 0, 0.14, 0.5); tone_(988, 0.13, 0.22, 0.5); } catch (e) {}
+}
+/* Error sound: one low note when a scan does not go through. */
+function errorTone() {
+  unlockAudio();
+  if (!audioCtx) return;
+  try { tone_(220, 0, 0.28, 0.5); } catch (e) {}
+}
+function onCodeFound(value) {
+  beep();
+  if (navigator.vibrate) { try { navigator.vibrate(60); } catch (e) {} }
+  var target = state.camTarget;
+  stopCamera();
+  handlePhoneScan(value, target);
+}
+function camNoteId() { return state.camTarget === 'lookup' ? 'lookupNote' : 'camNote'; }
+function startCamera(target) {
+  hideScanPopup();
+  state.camTarget = target === 'employee' ? 'employee' : (target === 'lookup' ? 'lookup' : 'device');
+  state.camVideoId = state.camTarget === 'lookup' ? 'lookupVideo' : 'camVideo';
+  state.camBoxId = state.camTarget === 'lookup' ? 'lookupBox' : 'cameraBox';
+  var statusNode = state.camTarget === 'lookup' ? el('lookupCamStatus') : el('camStatus');
+  statusNode.textContent = state.camTarget === 'employee'
+    ? 'Point the camera at the employee barcode.'
+    : (state.camTarget === 'lookup'
+      ? 'Point the camera at the item barcode.'
+      : 'Point the camera at the barcode on the device label.');
+  setStatus(camNoteId(), '');
+  if ('BarcodeDetector' in window &&
+      navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    startNativeCamera();
+    return;
+  }
+  setStatus(camNoteId(), 'Loading the barcode reader...');
+  window.zxingReady.then(function (ok) {
+    if (ok && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      setStatus(camNoteId(), '');
+      startZxingCamera();
+    } else if (ok) {
+      openPhotoCapture('Take a photo of the barcode and the app will read the code from it. Hold the label flat and fill the frame with it.');
+    } else {
+      setStatus(camNoteId(), 'The barcode reader could not be loaded. Check the connection and try again, or type the code below.');
+    }
+  });
+}
+function startNativeCamera() {
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (stream) {
+    camStream = stream;
+    var video = el(state.camVideoId);
+    video.srcObject = stream;
+    el(state.camBoxId).classList.remove('hidden');
+    return video.play();
+  }).then(function () {
+    camDetector = new window.BarcodeDetector({ formats: ['code_128', 'code_39', 'ean_13', 'upc_a', 'upc_e'] });
+    camTimer = setInterval(function () {
+      if (!camDetector || !camStream) return;
+      camDetector.detect(el(state.camVideoId)).then(function (codes) {
+        if (codes && codes.length && codes[0].rawValue) onCodeFound(codes[0].rawValue);
+      }).catch(function () {});
+    }, 300);
+  }).catch(function () {
+    openPhotoCapture('The live camera could not be opened. Take a photo of the barcode instead. Hold the label flat and fill the frame with it.');
+  });
+}
+function makeZxingReader() {
+  var hints = null;
+  try {
+    if (ZXingBrowser.DecodeHintType && ZXingBrowser.BarcodeFormat) {
+      hints = new Map();
+      hints.set(ZXingBrowser.DecodeHintType.POSSIBLE_FORMATS, [
+        ZXingBrowser.BarcodeFormat.CODE_128, ZXingBrowser.BarcodeFormat.CODE_39,
+        ZXingBrowser.BarcodeFormat.EAN_13, ZXingBrowser.BarcodeFormat.UPC_A,
+        ZXingBrowser.BarcodeFormat.UPC_E, ZXingBrowser.BarcodeFormat.QR_CODE
+      ]);
+      hints.set(ZXingBrowser.DecodeHintType.TRY_HARDER, true);
+    }
+  } catch (e) { hints = null; }
+  return new ZXingBrowser.BrowserMultiFormatReader(hints || undefined);
+}
+function startZxingCamera() {
+  var video = el(state.camVideoId);
+  el(state.camBoxId).classList.remove('hidden');
+  var reader = makeZxingReader();
+  reader.decodeFromConstraints({ video: { facingMode: 'environment' } }, video,
+    function (result, err, controls) {
+      if (controls) zxingControls = controls;
+      if (result) onCodeFound(result.getText());
+    }).catch(function () {
+      el(state.camBoxId).classList.add('hidden');
+      openPhotoCapture('The live camera could not be opened. Take a photo of the barcode instead. Hold the label flat and fill the frame with it.');
+    });
+}
+function openPhotoCapture(msg) {
+  setStatus(camNoteId(), msg);
+  var input = el(state.camTarget === 'lookup' ? 'lookupPhotoInput' : 'photoInput');
+  input.value = '';
+  input.click();
+}
+
+/* --------------------- photo barcode decoding --------------------- */
+/* Draws a region of the photo (optionally rotated, optionally shrunk
+ * to a maximum size) onto a canvas the readers can work from. */
+function drawVariant(img, opts) {
+  var W = img.naturalWidth, H = img.naturalHeight;
+  var sx = Math.round(W * (opts.fx || 0)), sy = Math.round(H * (opts.fy || 0));
+  var sw = Math.round(W * (opts.fw || 1)), sh = Math.round(H * (opts.fh || 1));
+  var scale = Math.min(1, (opts.maxDim || 2000) / Math.max(sw, sh));
+  var dw = Math.max(2, Math.round(sw * scale)), dh = Math.max(2, Math.round(sh * scale));
+  var rot = opts.rot || 0;
+  var c = document.createElement('canvas');
+  if (rot === 90 || rot === 270) { c.width = dh; c.height = dw; } else { c.width = dw; c.height = dh; }
+  var ctx = c.getContext('2d');
+  if (rot === 90) { ctx.translate(c.width, 0); ctx.rotate(Math.PI / 2); }
+  if (rot === 180) { ctx.translate(c.width, c.height); ctx.rotate(Math.PI); }
+  if (rot === 270) { ctx.translate(0, c.height); ctx.rotate(-Math.PI / 2); }
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh);
+  return c;
+}
+function scanCanvasWithZbar(canvas) {
+  var ctx = canvas.getContext('2d');
+  var data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  return window.zbarScanImageData(data).then(function (symbols) {
+    for (var i = 0; i < symbols.length; i++) {
+      var text = '';
+      try { text = symbols[i].decode(); } catch (e) { text = ''; }
+      if (text) return text;
+    }
+    throw new Error('No barcode found');
+  });
+}
+/* The ZXing fallback: several ways of reading the same photo. */
+function decodeImageCascade(img) {
+  var variants = [
+    function () { return makeZxingReader().decodeFromCanvas(drawVariant(img, { maxDim: 1600 })); },
+    function () { return makeZxingReader().decodeFromImageElement(img); },
+    function () { return makeZxingReader().decodeFromCanvas(drawVariant(img, { fx: 0.1, fy: 0.2, fw: 0.8, fh: 0.6, maxDim: 1600 })); },
+    function () { return makeZxingReader().decodeFromCanvas(drawVariant(img, { maxDim: 1600, rot: 90 })); },
+    function () { return makeZxingReader().decodeFromCanvas(drawVariant(img, { maxDim: 1600, rot: 270 })); },
+    function () { return makeZxingReader().decodeFromCanvas(drawVariant(img, { maxDim: 1600, rot: 180 })); }
+  ];
+  var i = 0;
+  function next() {
+    if (i >= variants.length) return Promise.reject(new Error('No barcode found'));
+    var attempt = variants[i++];
+    return Promise.resolve().then(attempt)
+      .then(function (res) { return res.getText(); })
+      .catch(function () { return next(); });
+  }
+  return next();
+}
+/* Reads a photo: ZBar first (full frame, both sideways turns, centre
+ * crop), then the ZXing cascade. Resolves with the barcode text. */
+function decodePhotoFile(img) {
+  var zbarVariants = [
+    { maxDim: 2000 },
+    { maxDim: 2000, rot: 90 },
+    { maxDim: 2000, rot: 270 },
+    { fx: 0.1, fy: 0.2, fw: 0.8, fh: 0.6, maxDim: 2000 }
+  ];
+  function tryZbar(i) {
+    if (i >= zbarVariants.length) return decodeImageCascade(img);
+    return scanCanvasWithZbar(drawVariant(img, zbarVariants[i]))
+      .catch(function () { return tryZbar(i + 1); });
+  }
+  return Promise.all([window.zbarReady, window.zxingReady]).then(function (ready) {
+    if (ready[0] && window.zbarScanImageData) return tryZbar(0);
+    if (ready[1]) return decodeImageCascade(img);
+    throw new Error('reader unavailable');
+  });
+}
+function bindPhotoInput() {
+  bindPhotoInputFor(el('photoInput'));
+  var lookupInput = el('lookupPhotoInput');
+  if (lookupInput) bindPhotoInputFor(lookupInput);
+}
+function bindPhotoInputFor(input) {
+  input.addEventListener('change', function () {
+    var file = input.files && input.files[0];
+    if (!file) return;
+    setStatus(camNoteId(), 'Reading the photo...');
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      decodePhotoFile(img).then(function (text) {
+        URL.revokeObjectURL(url);
+        setStatus(camNoteId(), '');
+        beep();
+        if (navigator.vibrate) { try { navigator.vibrate(60); } catch (e) {} }
+        handlePhoneScan(text, state.camTarget);
+      }).catch(function (err) {
+        URL.revokeObjectURL(url);
+        if (err && err.message === 'reader unavailable') {
+          setStatus(camNoteId(), 'The barcode reader could not be loaded. Check the connection and try again, or type the code below.');
+        } else {
+          setStatus(camNoteId(), 'No barcode was found in that photo. Hold the label flat, fill the frame with just that one barcode, and try again, or type the code below.');
+        }
+      });
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      setStatus(camNoteId(), 'That photo could not be read. Please try again.');
+    };
+    img.src = url;
+  });
+}
+
+/* ------------------------- station (scanner) ------------------------- */
+/* The v5 station kiosk: a main screen with CHECK OUT and RETURN, a two
+ * step checkout (badge, then equipment, no button press between steps)
+ * and a badge free return, each ending on a confirmation screen that
+ * returns to the main screen on its own in 3 seconds. Any flow left
+ * alone resets to the main screen after 30 seconds. Codes arrive four
+ * ways: the live camera (below), the Bluetooth wedge scanner, a photo
+ * when the live camera cannot open, and typing. Every code goes
+ * through stationAcceptCode, which suppresses duplicates, beeps, and
+ * dispatches on the current step. */
+var STATION_RESET_MS = 30000;
+var STATION_CONFIRM_MS = 3000;
+var STATION_DUP_MS = 6000;
+
+function focusScanInput() {
+  var input = el('scanInput');
+  if (input && state.mode === 'station' && !el('view-scan').classList.contains('hidden') &&
+      !el('stationScan').classList.contains('hidden')) {
+    try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+  }
+}
+function stationShowScreen(name) {
+  el('stationMain').classList.toggle('hidden', name !== 'main');
+  el('stationScan').classList.toggle('hidden', name !== 'scan');
+  el('stationConfirm').classList.toggle('hidden', name !== 'confirm');
+}
+function stationClearTimers() {
+  if (state.station.timer) { clearTimeout(state.station.timer); state.station.timer = null; }
+  if (state.station.confirmTimer) { clearTimeout(state.station.confirmTimer); state.station.confirmTimer = null; }
+}
+function stationArmReset() {
+  if (state.station.timer) clearTimeout(state.station.timer);
+  var ms = state.station.resetMs || STATION_RESET_MS;
+  state.station.timer = setTimeout(function () { stationToMain(); }, ms);
+}
+function stationToMain() {
+  stationClearTimers();
+  stopStationCamera();
+  state.station.flow = 'main';
+  state.station.empCode = ''; state.station.empName = '';
+  state.station.busy = false;
+  state.station.batch = []; state.station.batchKey = '';
+  el('stationReview').classList.add('hidden');
+  el('stationDamageRow').classList.add('hidden');
+  el('returnDamaged').checked = false;
+  el('returnDamageNote').value = '';
+  stationLastCode = ''; stationLastTime = 0;
+  stationShowScreen('main');
+}
+function stationSetStep(text, note) {
+  el('stationStepLabel').textContent = text;
+  el('stationEmpNote').textContent = note || '';
+}
+function stationMsg(html) { el('stationMsg').innerHTML = html || ''; }
+function stationBeginFlow(flow) {
+  stationClearTimers();
+  state.station.flow = flow;
+  state.station.empCode = ''; state.station.empName = '';
+  stationLastCode = ''; stationLastTime = 0;
+  stationMsg('');
+  /* Warm the server (Dec 3, 2026): a throwaway call now means the
+   * first real scan call does not pay the Apps Script cold start. */
+  api('verifySession', state.token).then(function () {}, function () {});
+  el('scanInput').value = '';
+  el('stationReview').classList.add('hidden');
+  el('stationDamageRow').classList.toggle('hidden', flow !== 'return');
+  if (flow === 'return') { el('returnDamaged').checked = false; el('returnDamageNote').value = ''; }
+  if (flow === 'batchBadge' || flow === 'matBadge') {
+    state.station.batch = [];
+    state.station.batchKey = 'ui-' + Date.now() + '-' + Math.floor(Math.random() * 999999);
+  }
+  stationSetStep(flow === 'badge' || flow === 'batchBadge' || flow === 'matBadge'
+    ? 'STEP 1 OF 2 — Scan your employee badge'
+    : 'Scan equipment barcode', '');
+  stationShowScreen('scan');
+  startStationCamera();
+  stationArmReset();
+  focusScanInput();
+}
+function stationStartCheckout() { stationBeginFlow('badge'); }
+function stationStartReturn() { stationBeginFlow('return'); }
+function stationStartBatch() { stationBeginFlow('batchBadge'); }
+function stationStartMaterials() { stationBeginFlow('matBadge'); }
+/* ---------------- batch and materials flows (2.0) ---------------- */
+/* Scans collect into a review list first. Nothing is recorded until
+ * Confirm sends the whole list to batchTransact, which validates
+ * every line again on the server and commits all of it or none. */
+function stationRenderBatch() {
+  var isMat = state.station.flow === 'matScan';
+  el('batchList').innerHTML = state.station.batch.length
+    ? state.station.batch.map(function (line) {
+        return '<div class="row"><div class="main">' + esc(line.label || line.code) +
+          ' <span class="tag">' + esc(line.code) + '</span></div>' +
+          (isMat
+            ? '<div style="margin-top:6px">Quantity <input type="number" min="1" value="' +
+              line.qty + '" data-batchqty="' + esc(line.code) + '" style="width:90px;display:inline-block"></div>'
+            : '') +
+          '<div style="margin-top:6px"><button class="btn-small" type="button" data-batchremove="' +
+          esc(line.code) + '">Remove</button></div></div>';
+      }).join('')
+    : '<p>Nothing scanned yet. Scan each item and it appears here for review.</p>';
+  el('batchList').querySelectorAll('[data-batchremove]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var code = b.getAttribute('data-batchremove');
+      state.station.batch = state.station.batch.filter(function (l) { return l.code !== code; });
+      stationRenderBatch();
+      stationArmReset();
+    });
+  });
+  el('batchList').querySelectorAll('[data-batchqty]').forEach(function (input) {
+    input.addEventListener('change', function () {
+      var code = input.getAttribute('data-batchqty');
+      var v = Math.floor(Number(input.value || 1));
+      state.station.batch.forEach(function (l) { if (l.code === code) l.qty = v >= 1 ? v : 1; });
+    });
+  });
+}
+function stationBatchBadgeDone(nextFlow) {
+  state.station.flow = nextFlow;
+  stationMsg('');
+  el('stationReview').classList.remove('hidden');
+  el('stationDueRow').classList.toggle('hidden', nextFlow !== 'batchScan');
+  stationSetStep(nextFlow === 'batchScan'
+    ? 'STEP 2 OF 2 — Scan each item, review the list, then press Confirm'
+    : 'STEP 2 OF 2 — Scan each material, set the quantities, then press Confirm',
+    'Employee verified: ' + state.station.empName);
+  stationRenderBatch();
+  stationArmReset();
+  focusScanInput();
+}
+function stationBatchAdd(code) {
+  var isMat = state.station.flow === 'matScan';
+  return api('resolveScan', state.token, code).then(function (res) {
+    if (res.kind === 'employee') {
+      stationMsg('<div class="result err">That is an employee badge, not something to check out.</div>');
+      return;
+    }
+    if (res.kind === 'unknown') {
+      errorTone();
+      stationMsg('<div class="result err">' + esc(code) +
+        ' is not registered. An admin can add it in the Admin view.</div>');
+      return;
+    }
+    if (!isMat && res.kind === 'sku') {
+      stationMsg('<div class="result err">' + esc(code) +
+        ' is a material. Use TAKE MATERIALS on the station home screen for materials.</div>');
+      return;
+    }
+    if (isMat && res.kind === 'item') {
+      stationMsg('<div class="result err">' + esc(code) +
+        ' is equipment. Use BATCH CHECK OUT on the station home screen for equipment.</div>');
+      return;
+    }
+    var exists = state.station.batch.some(function (l) { return l.code === code; });
+    if (exists) {
+      stationMsg('<div class="result">' + esc(code) + ' is already on the list; it is counted once.</div>');
+      return;
+    }
+    if (!isMat) {
+      if (res.block) {
+        errorTone();
+        stationMsg('<div class="result err">' + esc(res.block) + '</div>');
+        return;
+      }
+      if (res.out) {
+        errorTone();
+        stationMsg('<div class="result err">' + esc(res.item.name) + ' (' + esc(code) +
+          ') is already out. ' + esc(res.holder) + ' has it.</div>');
+        return;
+      }
+      state.station.batch.push({ code: code, qty: 1, label: res.item.name });
+    } else {
+      state.station.batch.push({ code: code, qty: 1,
+        label: res.sku.name + ' (' + res.totalOnHand + ' on hand)' });
+    }
+    successTone();
+    stationMsg('<div class="result ok">' + esc(code) + ' added to the list.</div>');
+    stationRenderBatch();
+  }).catch(function (e) {
+    errorTone();
+    stationMsg(resultHtml(e.message, true));
+  }).then(function () { stationArmReset(); focusScanInput(); });
+}
+function stationCommitBatch() {
+  if (!state.station.batch.length) {
+    stationMsg('<div class="result err">The list is empty. Scan at least one item first.</div>');
+    return;
+  }
+  var isMat = state.station.flow === 'matScan';
+  var payload = {
+    action: isMat ? 'issue' : 'checkout',
+    employeeBarcode: state.station.empCode,
+    lines: state.station.batch.map(function (l) { return { code: l.code, qty: l.qty }; }),
+    idempotencyKey: state.station.batchKey
+  };
+  if (!isMat) {
+    var due = el('batchDue').value;
+    if (due) payload.dueAt = due;
+  }
+  el('stationCommitBtn').disabled = true;
+  api('batchTransact', state.token, payload).then(function (res) {
+    el('stationCommitBtn').disabled = false;
+    var html = res.outcomes.map(function (o) {
+      var cls = o.status === 'committed' ? 'ok' : (o.status === 'duplicate' ? '' : 'err');
+      return '<div class="result ' + cls + '">' + esc(o.code) + ' — ' +
+        esc(o.message || o.status) + '</div>';
+    }).join('');
+    if (res.committed) {
+      successTone();
+      refreshState();
+      state.station.batch = [];
+      state.station.batchKey = 'ui-' + Date.now() + '-' + Math.floor(Math.random() * 999999);
+      el('batchList').innerHTML = '<p>Done. The list is clear for the next person.</p>';
+    } else {
+      errorTone();
+    }
+    stationMsg(html);
+    stationArmReset();
+  }).catch(function (e) {
+    el('stationCommitBtn').disabled = false;
+    errorTone();
+    stationMsg(resultHtml(e.message, true));
+    stationArmReset();
+  });
+}
+function stationClearBatch() {
+  state.station.batch = [];
+  stationMsg('');
+  stationRenderBatch();
+  stationArmReset();
+}
+function stationShowConfirm(kind, res) {
+  successTone();
+  stationClearTimers();
+  state.station.flow = 'confirm';
+  var item = res.item || {};
+  var when = kind === 'checkout' ? res.record.checkedOut : res.record.returned;
+  var d = parseStamp(when);
+  var whenText = d ? d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : when;
+  var html = '<div>' + esc(item.name || '') + ' (' + esc(item.code || '') + ')</div>';
+  if (kind === 'checkout') {
+    html += '<div>' + esc((res.employee && res.employee.name) || res.record.employeeName || '') + '</div>' +
+      '<div>Checked out at ' + esc(whenText) + '</div>';
+  } else {
+    html += '<div>Returned at ' + esc(whenText) + '</div>';
+  }
+  el('stationConfirmDetail').innerHTML = html;
+  el('stationAnotherBtn').classList.toggle('hidden', kind !== 'checkout');
+  stationShowScreen('confirm');
+  state.station.confirmTimer = setTimeout(function () { stationToMain(); }, STATION_CONFIRM_MS);
+}
+function stationAnother() {
+  if (state.station.confirmTimer) { clearTimeout(state.station.confirmTimer); state.station.confirmTimer = null; }
+  state.station.flow = 'item';
+  stationMsg('');
+  el('scanInput').value = '';
+  stationSetStep('STEP 2 OF 2 — Scan equipment barcode',
+    'Employee verified: ' + state.station.empName);
+  stationShowScreen('scan');
+  startStationCamera();   // no-op while the stream is already running
+  stationArmReset();
+  focusScanInput();
+}
+/* One scanned code, validated against the database for the current
+ * step. Always resolves; problems land in the message area and the
+ * flow stays where it is. */
+function stationOnCode(code) {
+  var flow = state.station.flow;
+  if (flow === 'batchBadge' || flow === 'matBadge') {
+    return api('stationVerifyBadge', state.token, code).then(function (res) {
+      state.station.empCode = code;
+      state.station.empName = (res.employee && res.employee.name) || '';
+      stationBatchBadgeDone(flow === 'batchBadge' ? 'batchScan' : 'matScan');
+    }).catch(function (e) {
+      errorTone();
+      stationMsg(resultHtml(e.message, true));
+      stationArmReset();
+    });
+  }
+  if (flow === 'batchScan' || flow === 'matScan') {
+    return stationBatchAdd(code);
+  }
+  if (flow === 'badge') {
+    return api('stationVerifyBadge', state.token, code).then(function (res) {
+      state.station.empCode = code;
+      state.station.empName = (res.employee && res.employee.name) || '';
+      state.station.flow = 'item';
+      stationMsg('');
+      stationSetStep('STEP 2 OF 2 — Scan equipment barcode',
+        'Employee verified: ' + state.station.empName);
+      stationArmReset();
+      focusScanInput();
+    }).catch(function (e) {
+      errorTone();
+      stationMsg(resultHtml(e.message, true));
+      stationArmReset();
+    });
+  }
+  if (flow === 'item') {
+    return api('stationCheckout', state.token, state.station.empCode, code).then(function (res) {
+      if (res.action === 'checkedOut') {
+        refreshState();
+        stationShowConfirm('checkout', res);
+      } else {
+        // Already out: not checked out again, not returned. Say who has it.
+        errorTone();
+        stationMsg('<div class="result err">' + esc(res.message) + '</div>');
+        stationArmReset();
+      }
+    }).catch(function (e) {
+      errorTone();
+      stationMsg(resultHtml(e.message, true));
+      stationArmReset();
+    });
+  }
+  if (flow === 'return') {
+    var damaged = el('returnDamaged').checked;
+    var call = damaged
+      ? api('returnWithCondition', state.token, code, 'Damaged', el('returnDamageNote').value.trim())
+      : api('stationReturn', state.token, code);
+    return call.then(function (res) {
+      if (res.action === 'returned') {
+        if (res.quarantined) {
+          el('returnDamaged').checked = false;
+          el('returnDamageNote').value = '';
+        }
+        refreshState();
+        stationShowConfirm('return', res);
+      } else {
+        errorTone();
+        stationMsg('<div class="result err">' + esc(res.message) + '</div>');
+        stationArmReset();
+      }
+    }).catch(function (e) {
+      errorTone();
+      stationMsg(resultHtml(e.message, true));
+      stationArmReset();
+    });
+  }
+  return Promise.resolve();
+}
+/* The single entry point for every station code, from the camera, the
+ * wedge, a photo, or typing. A code is ignored while a previous one is
+ * still being validated, and the same code is ignored for a few
+ * seconds after it was accepted, so a badge still sitting in front of
+ * the camera is not read again as equipment. */
+var stationLastCode = '', stationLastTime = 0;
+function stationAcceptCode(code) {
+  code = String(code || '').trim().toUpperCase();
+  if (!code) return;
+  var flow = state.station.flow;
+  if (['badge', 'item', 'return', 'batchBadge', 'batchScan', 'matBadge', 'matScan']
+      .indexOf(flow) < 0) return;
+  if (state.station.busy) return;
+  var now = Date.now();
+  if (code === stationLastCode && now - stationLastTime < STATION_DUP_MS) return;
+  stationLastCode = code; stationLastTime = now;
+  state.station.busy = true;
+  beep();
+  if (navigator.vibrate) { try { navigator.vibrate(60); } catch (e) {} }
+  flashStationFrame();
+  el('scanInput').value = code;
+  /* Instant echo (Dec 3, 2026): the scanned code appears on screen
+   * the moment it is read, while the server confirms it. Without
+   * this the screen sat unchanged for the whole server round trip
+   * and the scan felt slow even when the camera read it at once.
+   * Every outcome path in stationOnCode replaces this note. */
+  stationMsg('<div class="result">' + esc(code) + ' — recording…</div>');
+  stationOnCode(code).then(function () {
+    state.station.busy = false;
+  }, function () {
+    state.station.busy = false;
+  });
+}
+function handleScan(code) {
+  if (!state.token) return;
+  if (state.mode === 'station') stationAcceptCode(code);
+  else processItemCode(code);
+}
+
+/* --------------------- station live camera ---------------------- */
+/* Continuous live scanning for the station: the rear camera at high
+ * resolution, frames cropped to the on screen scanning frame, decoded
+ * by ZBar (the same strong reader as photos) on a throttled loop, with
+ * the ZXing live reader as the backup engine. There is no photograph
+ * step; detection is automatic while the camera runs. The stream stays
+ * open across step 1, step 2, and the scan another device loop, and
+ * stops only when the flow goes back to the station main screen. If
+ * the camera cannot start at all (for example an in-app browser window
+ * that blocks it), the flow falls back to the photo capture path for
+ * that scan and says so. */
+var stationCam = {
+  stream: null, track: null, timer: null, decoding: false, starting: false,
+  zbarOk: null, zxingReader: null, zoomCaps: null, zoomOn: false,
+  torchOn: false, photoPrompted: false, lastError: ''
+};
+function setStationCamNote(msg) {
+  var n = el('stationCamNote'); if (n) n.textContent = msg || '';
+}
+function startStationCamera() {
+  if (stationCam.stream || stationCam.starting) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    stationPhotoFallback(null);
+    return;
+  }
+  stationCam.starting = true;
+  setStationCamNote('');
+  attemptStationCamera_({
+    video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+    audio: false
+  }, false);
+}
+function attemptStationCamera_(constraints, isRetry) {
+  var settled = false;
+  var timer = setTimeout(function () {
+    if (settled) return;
+    settled = true;
+    if (!isRetry) { attemptStationCamera_({ video: true, audio: false }, true); return; }
+    stationCam.starting = false;
+    stationCam.lastError = 'TimeoutError';
+    stationPhotoFallback(null);
+  }, 6000);
+  navigator.mediaDevices.getUserMedia(constraints).then(function (stream) {
+    if (settled) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+    settled = true;
+    clearTimeout(timer);
+    stationCam.starting = false;
+    if (state.mode !== 'station' || el('stationScan').classList.contains('hidden')) {
+      stream.getTracks().forEach(function (t) { t.stop(); });
+      return;
+    }
+    stationCam.stream = stream;
+    stationCam.lastError = '';
+    var retryBtn = el('stationRetryCamBtn'); if (retryBtn) retryBtn.classList.add('hidden');
+    var tracks = stream.getVideoTracks();
+    stationCam.track = tracks && tracks.length ? tracks[0] : null;
+    var video = el('stationVideo');
+    video.srcObject = stream;
+    el('stationCamBox').classList.remove('hidden');
+    setupStationTrackControls();
+    var played = video.play();
+    if (played && played.catch) played.catch(function () {});
+    if (stationCam.timer) clearInterval(stationCam.timer);
+    stationCam.timer = setInterval(stationCamTick, 120);
+  }).catch(function (err) {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timer);
+    if (!isRetry) { attemptStationCamera_({ video: true, audio: false }, true); return; }
+    stationCam.starting = false;
+    stationCam.lastError = (err && err.name) ? err.name : 'Error';
+    stationPhotoFallback(err);
+  });
+}
+function setupStationTrackControls() {
+  var track = stationCam.track;
+  el('stationZoomBtn').classList.add('hidden');
+  el('stationTorchBtn').classList.add('hidden');
+  stationCam.zoomCaps = null; stationCam.zoomOn = false; stationCam.torchOn = false;
+  if (!track || !track.getCapabilities) return;
+  var caps = {};
+  try { caps = track.getCapabilities() || {}; } catch (e) { caps = {}; }
+  if (caps.focusMode && caps.focusMode.indexOf('continuous') > -1) {
+    try {
+      var p = track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+  if (caps.zoom && caps.zoom.max > caps.zoom.min) {
+    stationCam.zoomCaps = caps.zoom;
+    el('stationZoomBtn').classList.remove('hidden');
+  }
+  if (caps.torch) el('stationTorchBtn').classList.remove('hidden');
+}
+function stationToggleZoom() {
+  var track = stationCam.track, caps = stationCam.zoomCaps;
+  if (!track || !caps) return;
+  stationCam.zoomOn = !stationCam.zoomOn;
+  var target = stationCam.zoomOn ? Math.min(2, caps.max) : caps.min;
+  try {
+    var p = track.applyConstraints({ advanced: [{ zoom: target }] });
+    if (p && p.catch) p.catch(function () {});
+  } catch (e) {}
+}
+function stationToggleTorch() {
+  var track = stationCam.track;
+  if (!track) return;
+  stationCam.torchOn = !stationCam.torchOn;
+  try {
+    var p = track.applyConstraints({ advanced: [{ torch: stationCam.torchOn }] });
+    if (p && p.catch) p.catch(function () {});
+  } catch (e) {}
+}
+function stopStationCamera() {
+  if (stationCam.timer) { clearInterval(stationCam.timer); stationCam.timer = null; }
+  if (stationCam.stream) {
+    stationCam.stream.getTracks().forEach(function (t) { t.stop(); });
+    stationCam.stream = null;
+  }
+  stationCam.track = null; stationCam.decoding = false; stationCam.starting = false;
+  stationCam.photoPrompted = false;
+  var retryBtn2 = el('stationRetryCamBtn'); if (retryBtn2) retryBtn2.classList.add('hidden');
+  var box = el('stationCamBox'); if (box) box.classList.add('hidden');
+  var v = el('stationVideo'); if (v) { try { v.srcObject = null; } catch (e) {} }
+  setStationCamNote('');
+}
+function flashStationFrame() {
+  var f = el('stationFrame');
+  if (!f || el('stationCamBox').classList.contains('hidden')) return;
+  f.classList.add('flash');
+  setTimeout(function () { f.classList.remove('flash'); }, 450);
+}
+/* Maps the on screen scanning frame to a rectangle in the camera's
+ * own pixels, allowing for the cover crop between the element size and
+ * the video size. Only this region is ever decoded. */
+function stationFrameSourceRect(vidW, vidH, elW, elH, fx, fy, fw, fh) {
+  var scale = Math.max(elW / vidW, elH / vidH);
+  var offX = (elW - vidW * scale) / 2, offY = (elH - vidH * scale) / 2;
+  var sx = (fx - offX) / scale, sy = (fy - offY) / scale;
+  var sw = fw / scale, sh = fh / scale;
+  sx = Math.max(0, Math.min(vidW - 1, sx));
+  sy = Math.max(0, Math.min(vidH - 1, sy));
+  sw = Math.max(2, Math.min(vidW - sx, sw));
+  sh = Math.max(2, Math.min(vidH - sy, sh));
+  return { sx: Math.round(sx), sy: Math.round(sy), sw: Math.round(sw), sh: Math.round(sh) };
+}
+function stationGrabFrameCanvas() {
+  var video = el('stationVideo');
+  if (!video.videoWidth || !video.videoHeight) return null;
+  /* Decode the whole camera frame, downscaled to a sane size. An
+   * earlier version cropped to the on screen scan frame using cover
+   * crop geometry, but the mapped rectangle did not match where the
+   * code actually sat in the video, so live scans silently failed
+   * while the same code decoded fine from a full frame. The frame on
+   * screen is now a positioning guide only. The size dropped from
+   * 1280 to 1024 (Dec 3, 2026) because the smaller frame decodes
+   * noticeably faster on phones, and printed labels still read
+   * reliably at this size. */
+  var scale = Math.min(1, 1024 / Math.max(video.videoWidth, video.videoHeight));
+  var canvas = document.createElement('canvas');
+  canvas.width = Math.max(2, Math.round(video.videoWidth * scale));
+  canvas.height = Math.max(2, Math.round(video.videoHeight * scale));
+  canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+function stationDecodeCanvas(canvas) {
+  if (stationCam.zbarOk === null) {
+    return window.zbarReady.then(function (ok) {
+      stationCam.zbarOk = !!(ok && window.zbarScanImageData);
+      return stationDecodeCanvas(canvas);
+    });
+  }
+  if (stationCam.zbarOk) {
+    var ctx = canvas.getContext('2d');
+    var data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    return window.zbarScanImageData(data).then(function (symbols) {
+      /* No type filter here: the zbar wasm build reports symbol types
+       * as numbers (64 for a QR code), and an earlier string filter
+       * silently threw away every live scan. The photo path takes the
+       * first symbol that decodes, and the live path does the same. */
+      for (var i = 0; i < symbols.length; i++) {
+        var text = '';
+        try { text = symbols[i].decode(); } catch (e) { text = ''; }
+        if (text) return text;
+      }
+      return '';
+    }).catch(function () { return ''; });
+  }
+  /* Backup engine: ZXing on the same cropped frame. */
+  try {
+    if (!stationCam.zxingReader) stationCam.zxingReader = makeZxingReader();
+    return Promise.resolve(stationCam.zxingReader.decodeFromCanvas(canvas))
+      .then(function (r) { return r && r.getText ? r.getText() : ''; })
+      .catch(function () { return ''; });
+  } catch (e) { return Promise.resolve(''); }
+}
+function stationCamTick() {
+  if (!stationCam.stream || stationCam.decoding || state.station.busy) return;
+  var video = el('stationVideo');
+  if (video.readyState < 2) return;
+  var canvas = stationGrabFrameCanvas();
+  if (!canvas) return;
+  stationCam.decoding = true;
+  stationDecodeCanvas(canvas).then(function (text) {
+    stationCam.decoding = false;
+    if (text) stationAcceptCode(text);
+  }).catch(function () { stationCam.decoding = false; });
+}
+/* The live camera could not open on this device: fall back to the
+ * existing photo path for this scan, and say so in a short note. */
+function stationPhotoFallback(err) {
+  var retryBtn = el('stationRetryCamBtn'); if (retryBtn) retryBtn.classList.remove('hidden');
+  var why = stationCam.lastError ? ' (' + stationCam.lastError + ')' : '';
+  if (stationCam.photoPrompted) {
+    setStationCamNote('The live camera could not open' + why + '. Type the code below.');
+    return;
+  }
+  stationCam.photoPrompted = true;
+  setStationCamNote('The live camera could not open' + why + '. Take a photo of the barcode instead.');
+  var input = el('stationPhotoInput');
+  input.value = '';
+  input.click();
+}
+function bindStationPhotoInput() {
+  var input = el('stationPhotoInput');
+  input.addEventListener('change', function () {
+    var file = input.files && input.files[0];
+    if (!file) return;
+    setStationCamNote('Reading the photo...');
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      decodePhotoFile(img).then(function (text) {
+        URL.revokeObjectURL(url);
+        setStationCamNote('');
+        stationAcceptCode(text);
+      }).catch(function (err) {
+        URL.revokeObjectURL(url);
+        setStationCamNote(err && err.message === 'reader unavailable'
+          ? 'The barcode reader could not be loaded. Type the code below.'
+          : 'No barcode was found in that photo. Try again, or type the code below.');
+      });
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      setStationCamNote('That photo could not be read. Please try again.');
+    };
+    img.src = url;
+  });
+}
+/* HID scanner capture: focused input, plus a global wedge buffer for
+ * fast keyboard input ending in Enter (same approach as v1). */
+var wedgeBuffer = '', wedgeLast = 0;
+function bindScanCapture() {
+  el('scanInput').addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') {
+      var v = el('scanInput').value; el('scanInput').value = '';
+      if (v.trim()) { ev.preventDefault(); handleScan(v); }
+    }
+  });
+  el('scanInput').addEventListener('blur', function () { setTimeout(focusScanInput, 150); });
+  document.addEventListener('keydown', function (ev) {
+    if (!state.token || state.mode !== 'station') return;
+    var t = ev.target;
+    if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
+    if (t && t.tagName === 'INPUT' && t.id !== 'scanInput') return;
+    if (t && t.id === 'scanInput') return;  // the input handler above covers it
+    var now = Date.now();
+    if (now - wedgeLast > 120) wedgeBuffer = '';
+    wedgeLast = now;
+    if (ev.key === 'Enter') {
+      if (wedgeBuffer.length >= 2) { var v = wedgeBuffer; wedgeBuffer = ''; handleScan(v); }
+      wedgeBuffer = '';
+    } else if (ev.key && ev.key.length === 1) {
+      wedgeBuffer += ev.key;
+    }
+  });
+  document.addEventListener('click', function () {
+    if (state.token && state.mode === 'station') setTimeout(focusScanInput, 50);
+  });
+}
+
+/* ------------------------------ mode switch -------------------------- */
+function setMode(mode) {
+  state.mode = mode;
+  el('modePhoneBtn').classList.toggle('on', mode === 'phone');
+  el('modeStationBtn').classList.toggle('on', mode === 'station');
+  el('phonePanel').classList.toggle('hidden', mode !== 'phone');
+  el('stationPanel').classList.toggle('hidden', mode !== 'station');
+  if (mode === 'station') { stopCamera(); stationToMain(); }
+  else { stopCamera(); stopStationCamera(); }
+}
+
+/* -------------------------------- init ------------------------------- */
+function bind() {
+  el('signInBtn').addEventListener('click', signIn);
+  el('showSignupLink').addEventListener('click', function (ev) { ev.preventDefault(); showSignupForm(); });
+  el('showSigninLink').addEventListener('click', function (ev) { ev.preventDefault(); showSigninForm(); });
+  el('signupBtn').addEventListener('click', createPortal);
+  el('signupPassword2').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') createPortal(); });
+  el('gateUser').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') signIn(); });
+  el('gatePassword').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') signIn(); });
+  el('signOutBtn').addEventListener('click', signOut);
+  document.querySelectorAll('nav [data-nav]').forEach(function (b) {
+    b.addEventListener('click', function () { showView(b.getAttribute('data-nav')); });
+  });
+  el('modePhoneBtn').addEventListener('click', function () { setMode('phone'); });
+  el('modeStationBtn').addEventListener('click', function () { setMode('station'); });
+  el('deviceScanBtn').addEventListener('click', function () { startCamera('device'); });
+  el('employeeScanBtn').addEventListener('click', function () { startCamera('employee'); });
+  el('pairClearBtn').addEventListener('click', function () {
+    resetPair(); el('phoneResult').innerHTML = '';
+  });
+  el('camStopBtn').addEventListener('click', stopCamera);
+  el('manualGoBtn').addEventListener('click', function () { processItemCode(el('manualCode').value); });
+  el('manualCode').addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') processItemCode(el('manualCode').value);
+  });
+  el('stationCheckoutBtn').addEventListener('click', stationStartCheckout);
+  el('stationReturnBtn').addEventListener('click', stationStartReturn);
+  el('stationBatchBtn').addEventListener('click', stationStartBatch);
+  el('stationMaterialsBtn').addEventListener('click', stationStartMaterials);
+  el('stationCommitBtn').addEventListener('click', stationCommitBatch);
+  el('stationClearBatchBtn').addEventListener('click', stationClearBatch);
+  el('stationBackBtn').addEventListener('click', function () { stationToMain(); });
+  el('stationAnotherBtn').addEventListener('click', stationAnother);
+  el('stationGoBtn').addEventListener('click', function () {
+    var v = el('scanInput').value; el('scanInput').value = '';
+    if (v.trim()) stationAcceptCode(v);
+  });
+  el('stationZoomBtn').addEventListener('click', stationToggleZoom);
+  el('stationTorchBtn').addEventListener('click', stationToggleTorch);
+  el('stationPhotoBtn').addEventListener('click', function () {
+    var input = el('stationPhotoInput');
+    input.value = '';
+    input.click();
+  });
+  el('stationRetryCamBtn').addEventListener('click', function () {
+    stationCam.lastError = '';
+    startStationCamera();
+  });
+  bindStationPhotoInput();
+  el('outRefreshBtn').addEventListener('click', refreshState);
+  el('historyRefreshBtn').addEventListener('click', refreshState);
+  el('scanPopup').addEventListener('click', hideScanPopup);
+  bindScanCapture();
+  bindPhotoInput();
+}
+document.addEventListener('DOMContentLoaded', function () {
+  bind();
+  if (MOCK_MODE) el('mockBanner').classList.remove('hidden');
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) {}
+  if (saved && saved.token) {
+    state.login = saved.login || ''; state.token = saved.token; state.role = saved.role || '';
+    state.businessName = saved.businessName || '';
+    state.isOwnerPortal = !!saved.isOwnerPortal;
+    api('verifySession', saved.token).then(function (res) {
+      if (res && res.ok) {
+        state.role = res.role;
+        state.isOwnerPortal = !!res.isOwnerPortal;
+        if (res.businessName) state.businessName = res.businessName;
+        enterApp();
+      }
+      else { clearSession(); showGate(); }
+    }).catch(function () { clearSession(); showGate(); });
+  } else {
+    showGate();
+  }
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script>
+/* The barcode reader for iPhone scanning. If the main copy above
+   failed to load, fetch the backup copy. window.zxingReady resolves
+   true once the reader is available, false if neither copy loaded. */
+window.zxingReady = new Promise(function (resolve) {
+  if (window.ZXingBrowser) { resolve(true); return; }
+  var s = document.createElement('script');
+  s.src = 'https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js';
+  s.onload = function () { resolve(!!window.ZXingBrowser); };
+  s.onerror = function () { resolve(false); };
+  document.head.appendChild(s);
+});
+
+/* ZBar (WebAssembly) is the strong reader used for photos. It reads
+ * real world photos (curved paper, glare, low light) that the ZXing
+ * reader misses, which is why Adrian's first photo failed. Loaded as
+ * a module from the CDN; if it cannot load, photos fall back to the
+ * ZXing cascade. window.zbarReady resolves true once it is usable. */
+window.zbarScanImageData = null;
+window.zbarReady = Promise.race([
+  import(window.ZBAR_MODULE_URL || 'https://cdn.jsdelivr.net/npm/@undecaf/zbar-wasm@0.11.0/dist/inlined/index.mjs')
+    .then(function (m) { window.zbarScanImageData = m.scanImageData; return true; })
+    .catch(function () { return false; }),
+  new Promise(function (resolve) {
+    setTimeout(function () { resolve(!!window.zbarScanImageData); }, 10000);
+  })
+]);
+</script>
+</body>
+</html>
